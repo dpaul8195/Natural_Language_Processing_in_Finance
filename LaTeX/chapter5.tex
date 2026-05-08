@@ -1,0 +1,1031 @@
+\chapter{Sentiment Analysis}
+
+
+Sentiment analysis is a Natural Language Processing (NLP) technique used to identify the emotional tone of text by classifying it as positive, negative or neutral. It's main goal is to understand people's opinions, attitudes and feelings toward a topic, product, service or event. With the rapid growth of digital content such as social media posts, customer reviews, blogs and news articles, vast amounts of textual data are generated daily, making manual analysis difficult and time-consuming. Sentiment analysis automates this process by extracting meaningful insights from unstructured text.
+
+Businesses use it to analyze customer feedback and improve services, while in the financial sector, it helps assess market sentiment through news and reports. It is also widely used in social media monitoring and e-commerce to understand public opinion. Thus, sentiment analysis transforms large volumes of text data into valuable insights for better decision-making.
+
+
+\section{Bag-of-Words Approach}
+
+The Bag-of-Words (BoW) approach is one of the earliest and simplest techniques used for sentiment analysis. In this method, a sentence or document is treated as a collection of individual words while ignoring grammar, word order and contextual relationships. The sentiment of a text is determined by analyzing the important words present in it.
+
+\subsection{Basic Idea}
+
+In the bag-of-words model, text is first divided into individual words through tokenization. Common words that carry little meaning, known as stop-words (such as ``the'', ``is'' and ``and'') are usually removed. 
+
+Each remaining word is then assigned a sentiment score using a predefined sentiment dictionary or lexicon. Words associated with positive emotions (such as ``good'' or ``excellent'') receive positive scores, while words associated with negative emotions (such as ``bad'' or ``terrible'') receive negative scores.
+
+\subsection{Computing the Sentiment Score}
+
+The overall sentiment of a sentence is obtained by combining the sentiment scores of the important words. A common approach is to calculate the average score of these words. If the final score is positive, the sentence is classified as positive. If it is negative, the sentence is classified as negative. Otherwise, the sentiment is considered neutral.
+
+\subsection{Limitations}
+
+Although the bag-of-words approach is simple and easy to implement, it ignores word order and context. As a result, sentences containing the same words may produce similar sentiment scores even if their meanings differ.
+
+\vspace{0.2cm}
+
+For example:
+{\linespread{1}\selectfont
+\begin{center}
+\texttt{x = "The movie is not good and boring."}
+
+\texttt{y = "The movie is not boring and good."}
+\end{center}
+}
+Both sentences contain the same words but express different sentiments. The first sentence is negative, while the second is relatively positive. However, the bag-of-words model may produce similar sentiment scores because it only considers word presence rather than their order or context.
+
+
+\section{VADER Sentiment Analysis}
+
+VADER (Valence Aware Dictionary and sEntiment Reasoner) is a rule-based sentiment analysis model designed to analyze the sentiment of short textual data such as social media posts, online reviews, comments and short news headlines. It was developed to handle the informal language commonly found on platforms like Twitter and Facebook. VADER combines a sentiment lexicon with a set of linguistic rules and heuristics to determine the sentiment score of a given text.
+
+\subsection{Core Idea}
+
+The core idea behind VADER is to assign sentiment scores to individual words and then adjust those scores using linguistic rules that capture the context of the sentence. VADER relies on a sentiment lexicon containing approximately 7500 words. Each word in this dictionary is assigned a valence score that indicates its sentiment intensity. Positive words receive positive scores while negative words receive negative scores. These scores were manually annotated by human raters to ensure accuracy.
+
+\noindent For example:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Word & Score \\
+\hline
+Good & 1.9 \\
+Excellent & 3.1 \\
+Bad & -2.5 \\
+Terrible & -3.4 \\
+Love & 3.2 \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Steps of the VADER Algorithm}
+
+When a text is provided as input, VADER processes it through several steps.
+
+\noindent\textbf{Tokenization:}
+
+\noindent The input sentence is first divided into individual tokens or words.
+
+
+\noindent\textbf{Lexicon Lookup:}
+
+\noindent Each token is checked against the VADER sentiment lexicon. If the word exists in the dictionary, its corresponding sentiment score is retrieved. Only sentiment-bearing words contribute to the sentiment calculation.
+
+\noindent\textbf{Context Adjustment:}
+
+\noindent After retrieving base sentiment scores, VADER modifies them using linguistic rules that capture contextual information such as negation, modifiers, punctuation and contrastive conjunctions.
+
+\subsection{Key Linguistic Rules Used by VADER}
+
+VADER improves sentiment detection by applying several linguistic rules.
+
+\noindent\textbf{Negation Handling:}
+
+\noindent If a negation word such as \textit{not}, \textit{never}, \textit{no}, or \textit{cannot} appears before a sentiment word, the polarity of the sentiment is reversed. VADER examines up to three words preceding a sentiment-bearing word to detect such negations. Example,
+
+Sentence: \texttt{not good}
+
+Sentiment score from lexicon: \texttt{good = +1.9}
+
+After negation: \texttt{score = -1.9}
+
+\noindent\textbf{Degree Modifiers:}
+
+\noindent Certain words can intensify or weaken the sentiment of a word. These words are known as degree modifiers or boosters. Words such as \textit{very} and \textit{extremely} increase the sentiment intensity, while words such as \textit{slightly} or \textit{barely} decrease it. Example,
+
+Sentence: \texttt{very good}
+
+Sentiment score from lexicon: \texttt{good = +1.9}
+
+Booster effect: \texttt{very = +0.293}
+
+Final score: \texttt{2.193}
+
+\noindent\textbf{Capitalization Emphasis:}
+
+\noindent Words written in uppercase letters increase the sentiment intensity. For example, the word \textit{GOOD} expresses stronger positive sentiment compared to \textit{good}. Example,
+
+Sentence: \texttt{This movie is GOOD}
+
+Sentiment score from lexicon: \texttt{good = +1.9}
+
+Capitalization emphasis: \texttt{+0.733}
+
+Final score: \texttt{2.633}
+
+\noindent\textbf{Punctuation Emphasis:}
+
+\noindent Punctuation marks such as exclamation points increase sentiment intensity. Multiple exclamation marks amplify the sentiment up to a certain limit. Example,
+
+Sentence: \texttt{good!!!}
+
+Sentiment score from lexicon: \texttt{good = +1.9}
+
+Punctuation emphasis: \texttt{3 ! = +0.876}
+
+Final score: \texttt{2.776}
+
+\noindent\textbf{Contrastive Conjunction (``but''):}
+
+\noindent The word \textit{but} often indicates a contrast in sentiment within a sentence. VADER reduces the sentiment weight of the clause before \textit{but} and increases the weight of the clause after it. Example,
+Sentence: \texttt{The movie was boring but the ending was amazing}
+
+Sentiment scores from lexicon: 
+\texttt{boring = -1.9}, \texttt{amazing = +3.1}
+
+Before ``but'' weight: \texttt{-1.9 × 0.5 = -0.95}
+
+After ``but'' weight: \texttt{3.1 × 1.5 = 4.65}
+
+\subsection{Sentiment Score Calculation and Normalization}
+
+After applying all contextual rules, VADER computes a raw sentiment score by summing the adjusted valence scores of all sentiment-bearing words in the sentence.
+
+Since the raw sentiment score may vary widely depending on the sentence, VADER normalizes it to the range $[-1,1]$ using the following formula:
+
+\[
+\text{Compound Score} =
+\frac{\text{score}}{\sqrt{\text{score}^2 + \alpha}}
+\]
+
+\noindent where $\alpha$ is a normalization parameter.
+
+\subsection{Final Sentiment Output}
+
+\vspace{0.2cm}
+VADER returns the sentiment results as a dictionary containing four values:
+{\linespread{0.8}\selectfont
+\begin{verbatim}
+{
+ `neg': negative proportion,
+ `neu': neutral proportion,
+ `pos': positive proportion,
+ `compound': overall sentiment score
+}
+\end{verbatim}
+}
+The compound score is used to classify the final sentiment:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Compound Score & Sentiment \\
+\hline
+$\geq 0.05$ & Positive \\
+$\leq -0.05$ & Negative \\
+Otherwise & Neutral \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Advantages and Limitations}
+
+VADER performs well because it can handle several linguistic features such as negation, intensity modifiers, punctuation emphasis and capitalization. These features make it particularly effective for analyzing informal text such as social media posts and short online reviews. However, it may struggle to detect sarcasm or irony in text. In addition, it may not perform well with domain-specific vocabulary such as financial or technical terminology. Furthermore, VADER is most effective for short texts and may not perform as well on very long documents.
+
+
+\section{TextBlob Sentiment Analysis}
+
+TextBlob is a popular Python library used for performing Natural Language Processing (NLP) tasks, including sentiment analysis. It is built on top of the NLTK and Pattern libraries and provides a simple interface for analyzing text. TextBlob sentiment analysis is lexicon-based, meaning that it uses a predefined dictionary of words with associated sentiment scores to determine the sentiment of a sentence.
+
+\subsection{Output of TextBlob Sentiment Analysis}
+\vspace{0.2cm}
+TextBlob returns two values when performing sentiment analysis:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item Polarity
+\item Subjectivity
+\end{itemize}
+}
+These two scores help determine both the emotional tone and the level of opinion expressed in the text.
+
+\subsection{Polarity Score}
+
+Polarity measures how positive or negative the sentiment of a sentence is. The polarity score ranges between $-1$ and $1$.
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Polarity Score & Interpretation \\
+\hline
++1 & Very positive sentiment \\
+0 & Neutral sentiment \\
+-1 & Very negative sentiment \\
+\hline
+\end{tabular}
+\end{center}
+\vspace{1.2cm}
+\noindent For example:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Sentence & Sentiment \\
+\hline
+``I love this movie'' & Positive \\
+``This movie is okay'' & Neutral \\
+``I hate this movie'' & Negative \\
+\hline
+\end{tabular}
+\end{center}
+
+
+\subsection{Subjectivity Score}
+
+Subjectivity measures how opinion-based a sentence is. The subjectivity score ranges from $0$ to $1$.
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Subjectivity Score & Meaning \\
+\hline
+0 & Objective or factual statement \\
+1 & Highly subjective opinion \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent Examples:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+\hline
+Sentence & Subjectivity Level \\
+\hline
+``The stock increased by 10\%'' & Low (objective) \\
+``This stock is amazing'' & High (subjective) \\
+\hline
+\end{tabular}
+\end{center}
+
+
+\subsection{How TextBlob Computes Sentiment}
+
+TextBlob calculates sentiment using a lexicon-based approach where each word has predefined polarity and subjectivity scores.
+
+\noindent\textbf{Step 1: Tokenization}
+
+\noindent The input text is first divided into individual words or tokens.
+
+
+\noindent\textbf{Step 2: Lexicon Lookup}
+
+\noindent Each word is checked in the sentiment dictionary. Words that exist in the lexicon are assigned their corresponding polarity scores.
+
+
+\noindent\textbf{Step 3: Modifier Adjustment}
+
+\noindent Certain words act as modifiers that increase or decrease sentiment intensity. Examples include words such as \textit{very}, \textit{extremely} and \textit{slightly}. These modifiers adjust the polarity score of nearby sentiment words.
+
+
+\noindent\textbf{Step 4: Negation Handling}
+
+\noindent Negation words such as \textit{not} can reverse the polarity of a sentiment word.
+
+
+\noindent\textbf{Step 5: Averaging Scores}
+
+\noindent Finally, TextBlob computes the overall polarity of the sentence by averaging the polarity scores of all sentiment-bearing words.
+
+
+\subsection{Advantages and Limitations}
+
+It is very easy to use with a simple API, works well for analyzing simple text such as reviews and provides both polarity and subjectivity scores, which gives more insight into the nature of the text. Despite these advantages, it tends to classify many sentences as neutral, has limited understanding of complex context, struggles with sarcasm and irony and may not perform well with domain-specific vocabulary such as financial or technical terminology.
+
+\section{Sentiment Analysis Using SpaCy}
+
+SpaCy is a powerful Natural Language Processing (NLP) library that can also be used for sentiment analysis with the help of the \texttt{spacytextblob} extension. In this approach, SpaCy provides the NLP processing pipeline such as tokenization, part-of-speech tagging and syntactic parsing, while the actual sentiment scoring is performed by the TextBlob sentiment analyzer.
+
+\subsection{Architecture of SpaCy Sentiment Analysis}
+
+Sentiment analysis is performed using SpaCy together with \texttt{spacytextblob}, the processing follows a pipeline structure. The input text first passes through the SpaCy NLP pipeline where it is tokenized and linguistically analyzed. After this preprocessing step, the TextBlob sentiment analyzer calculates the sentiment scores.
+Thus, SpaCy acts as the processing framework, while TextBlob performs the sentiment computation.
+% \begin{center}
+% \begin{verbatim}
+% Input Text
+%      ↓
+% SpaCy NLP Pipeline
+%      ↓
+% Tokenization
+%      ↓
+% POS Tagging / Parsing
+%      ↓
+% TextBlob Sentiment Analyzer
+%      ↓
+% Sentiment Scores
+% \end{verbatim}
+% \end{center}
+
+
+
+\subsection{Assessments Output}
+
+One of the most useful outputs provided by SpaCy sentiment analysis is:
+\vspace{-0.3cm}
+\begin{verbatim}
+doc._.assessments
+\end{verbatim}
+\vspace{-0.3cm}
+
+\noindent This returns a list of tuples that contain sentiment information for individual phrases detected in the sentence.
+
+\vspace{0.3cm}
+
+\noindent Example output:
+{\linespread{0.8}\selectfont
+\begin{verbatim}
+[
+ ([`expected'], -0.1, 0.4, None),
+ ([`very', `high'], 0.208, 0.702, None)
+]
+\end{verbatim}
+}
+\noindent Each tuple contains four elements:
+\vspace{-0.3cm}
+
+\begin{verbatim}
+(words, polarity, subjectivity, extra_information)
+\end{verbatim}
+
+\noindent For example:
+
+\begin{center}
+\begin{tabular}{|c|c|c|}
+\hline
+Phrase & Polarity & Subjectivity \\
+\hline
+expected & -0.1 & 0.4 \\
+very high & 0.208 & 0.702 \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent This means that SpaCy identifies sentiment-carrying phrases and assigns them individual sentiment scores.
+
+% \subsection{How Final Sentiment is Computed}
+
+% SpaCy computes the final sentiment score by averaging the polarity values obtained from the detected sentiment phrases.
+
+
+% Similarly, the subjectivity score is calculated by averaging the subjectivity values of the detected phrases.
+
+\subsection{Advantages and Limitations}
+
+It provides detailed phrase-level sentiment analysis, integrates sentiment analysis within a full NLP pipeline, allows extraction of additional linguistic information such as named entities, dependency relations and part-of-speech tags and is efficient and suitable for processing large amounts of text. SpaCy itself does not compute sentiment and relies on TextBlob, it is based on a lexicon approach and may struggle with sarcasm or complex context and it may not perform well for domain-specific language such as financial terminology.
+
+\section{Implementation Using VADER and TextBlob}
+
+\subsection{VADER}
+
+\noindent\textbf{Case 1: Movie Review Sentences}
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.6\textwidth]{movie_vader.png}
+    %\caption{VADER Results on Movie Review Sentences}
+\end{figure}
+\noindent\textbf{Interpretation:}
+Both sentences receive identical sentiment scores despite having different meanings. This highlights an important limitation, although VADER considers context better than the Bag-of-Words approach, it may still assign similar scores when the same words are present. The compound score for both sentences is negative ($-0.1139$), indicating an overall {negative sentiment}. However, logically, the second sentence conveys a more positive meaning, showing that VADER may not always fully capture sentence semantics.
+
+\noindent\textbf{Case 2: Financial Text (Stock Market News)}
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=1.2\textwidth]{stocks_vader.png}
+    %\caption{VADER Result on Stock Market News}
+\end{figure}
+\noindent\textbf{Interpretation:}
+The text consists mainly of factual financial information, resulting in a very high neutral score (0.942). However, phrases such as ``recovery has been remarkable'' and ``returns of 50\%'' contribute to positive sentiment. The compound score (0.3612) is positive, indicating an overall {positive sentiment}. This demonstrates that VADER can effectively capture the general tone of financial text, even when it is largely informational.
+
+
+
+
+
+\subsection{TextBlob}
+\noindent\textbf{Case 1: Movie Review Sentences}
+TextBlob was applied on the Movie Review Sentences.
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.3\textwidth]{movie_TB.png}
+    %\caption{TextBlob Results on Movie Review Sentences}
+\end{figure}
+\noindent\textbf{Interpretation:}
+The textblob package seems to have identified the sentiments implied in the two sentences. The textblob library also returns a subjectivity score. Given below are two examples.
+
+\noindent\textbf{Case 2: Sentiment Subjectivity in TextBlob}
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.7\textwidth]{TB_subjectivity.png}
+    %\caption{Sentiment Subjectivity in TextBlob Results}
+\end{figure}
+\noindent\textbf{Interpretation:}
+The first sentence is more subjective compared to the second one, which is evident.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{ML-Based Sentiment Analysis on Labeled Financial Text}
+
+\subsection{Data Source}
+ An open-access dataset obtained from Kaggle is used. The dataset consists of two columns:
+
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item The first column contains the {sentiment label}
+    \item The second column contains the {news headline text}
+\end{itemize}
+}
+
+\subsection{Overview of the Data}
+
+\noindent\textbf{Importing the dataset into Python using Pandas}
+
+\noindent The dataset file has two columns:
+
+{\linespread{0.8}\selectfont
+\begin{enumerate}
+    \item sentiment
+    \item text
+\end{enumerate}
+}
+
+\noindent Since the CSV file does not contain a header row, we must specify the column names manually when loading the file. Additionally, the dataset contains special characters that require using the {ISO-8859-1 encoding} instead of the default UTF-8 encoding.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.5\textwidth]{Import_Data.png}
+    \caption{Importing sentML.csv}
+\end{figure}
+
+% \noindent\textbf{Displaying the Complete Text}
+
+% \noindent By default, Pandas displays only the first 50 characters of text in a column. Therefore, long news headlines appear truncated. To display more characters, we change the display option for column width.
+
+% \begin{figure}[H]
+%     \centering
+%     %\captionsetup{justification=raggedright, singlelinecheck=false}
+%     \includegraphics[width=0.8\textwidth]{Full_Disp.png}
+%     %\caption{Output After Modification}
+% \end{figure}
+
+
+\subsection{Data Preprocessing}
+
+
+\noindent The sentiment distribution of the dataset was analyzed using the \texttt{value\_counts()} method.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.2\textwidth]{value_counts_data.png}    
+    %\caption{Value Counts of Sentiments}
+\end{figure}
+\noindent In the dataset, most of the headlines are either {neutral} or {positive} and there are relatively fewer headlines with {negative} sentiment.
+
+\noindent\textbf{Converting Sentiment Labels to Numeric Values}
+
+\noindent Machine learning algorithms require numerical input. Therefore, we convert the sentiment labels into numeric values. We use the \textbf{map()} method of a Pandas Series to perform this conversion.
+
+\vspace{0.4cm}
+The mapping used is:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item Neutral $\rightarrow$ 0
+    \item Positive $\rightarrow$ +1
+    \item Negative $\rightarrow$ $-1$
+\end{itemize}
+}
+\noindent Although the sentiment variable is categorical and the actual numeric values do not matter mathematically, assigning a higher value to positive sentiment and a lower value to negative sentiment is intuitive.
+
+\noindent\textbf{Splitting the Dataset}
+
+\noindent Before converting text into TF-IDF features, the dataset must be divided into:
+
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item Training data
+    \item Test data
+\end{itemize}
+}
+\noindent The {training dataset} is used to train the machine learning model. The {test dataset} is used to evaluate the model's performance on unseen data.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.4\textwidth]{train_test.png}    \caption{Splittling the Dataset into Train-Test Split}
+\end{figure}
+
+\noindent We used the parameter \textbf{stratify = y} when splitting the dataset into training and testing sets. Stratified sampling ensures that the {proportion of sentiment classes remains similar in both the training and test datasets.}
+
+\subsection{TF-IDF Vectorization}
+
+To apply machine learning algorithms, the text data must be converted into numerical features. We use {TF-IDF (Term Frequency – Inverse Document Frequency)} for this purpose. TF-IDF measures how important a word is in a document relative to the entire dataset. After vectorization, each document is represented as a {numeric vector of word weights}.
+
+% Two important steps occur during vectorization:
+
+% \begin{enumerate}
+%     \item \textbf{Stop word removal} \\
+%     Common English words such as "the", "is", "and", etc. are removed.
+
+%     \item \textbf{Word weighting} \\
+%     Words that appear frequently in a specific document but rarely across other documents receive higher importance.
+% \end{enumerate}
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.6\textwidth]{TF-IDF.png}
+    %\caption{TF-IDF Code}
+\end{figure}
+
+\noindent\textbf{Understanding the TF-IDF Matrix}
+
+\noindent The output shape of the TF-IDF matrix is: (3392, 8094)
+
+\vspace{0.3cm}
+This means:
+{\linespread{1}\selectfont
+\begin{itemize}
+    \item \textbf{3392 rows} $\rightarrow$ number of documents (news headlines) in the training dataset
+    \item \textbf{8094 columns} $\rightarrow$ number of unique words remaining after removing stop words
+\end{itemize}
+}
+\noindent Each cell in the matrix represents the {TF-IDF weight of a word in a particular document}.
+
+\subsection{Naive Bayes Classifier}
+
+For text classification problems, the {Naive Bayes algorithm} is often used as a baseline model. In this case, we use the {Multinomial Naïve Bayes classifier}, which works well with word-frequency features such as TF-IDF. The model is trained on the training dataset and then evaluated using the test dataset.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.4\textwidth]{MultiNB.png}
+    \caption{Multinomial Naïve Bayes Classifier Model}
+\end{figure}
+
+\noindent\textbf{Model Accuracy}
+
+\noindent The Naïve Bayes model achieves an accuracy of approximately \textbf{67\%}. Since our sentiment variable has {three possible classes}, completely random classifier would achieve roughly \textbf{33\%} accuracy. Therefore, the model performs significantly better than random guessing. However, this is only the {first baseline model} and the performance can be improved further. To better understand where the model makes mistakes, we will analyze the {confusion matrix} in the next step.
+
+\subsection{Confusion Matrix}
+
+To better understand the performance of the sentiment model, we visualize the {confusion matrix}.
+
+A confusion matrix shows how many predictions were:
+\begin{itemize}
+    \item correctly classified
+    \item incorrectly classified
+\end{itemize}
+It helps identify {which classes the model confuses with each other}. Rows represent the {true labels}, while columns represent the {predicted labels}.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.8\textwidth]{ConfusionMatrixCode.png}
+    %\caption{Confusion Matrix}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.8\textwidth]{ConfusionMatrix.png}
+    \caption{Confusion Matrix}
+\end{figure}
+
+\noindent From the confusion matrix we observe that:
+
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item The model performs {very well for neutral sentiment}.
+    \item Most neutral headlines are correctly classified.
+\end{itemize}
+}
+
+However, many {negative and positive headlines are predicted as neutral}. This happens because the dataset is {imbalanced}, meaning there are many more neutral headlines than negative ones. When a dataset is imbalanced, machine learning models tend to favor the majority class.
+
+\subsection{Improving the TF-IDF Representation}
+Both the document-term matrix and the TF-IDF matrix are {sparse matrices}. This can sometimes affect the learning performance of the model. One way to control this is by {limiting the number of features} used in the model. Previously, the TF-IDF matrix contained about {8,094 features}. We can reduce this by placing a cap on the number of words used. For example, we can restrict the feature set to {5,000 words}. We also include {bigrams} (two-word combinations) along with single words.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.7\textwidth]{TF-IDF_Aftre_Imp.png}
+    %\caption{TF-IDF Modified}
+\end{figure}
+
+\subsection{Logistic Regression on Enhanced TF-IDF Features}
+
+We now apply \textbf{Logistic Regression} to classify the sentiment of news headlines.
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.4\textwidth]{LR_Aftre_TFIDF_mod.png}
+    \caption{Logistic Regression on Enhanced TF-IDF Features}
+\end{figure}
+\noindent We are now able to achieve an accuracy of approximately \textbf{72\%}. Further improvements can be made by applying data augmentation techniques to the dataset, which may enhance the performance of the Logistic Regression model.
+
+\subsection{Data Augmentation for Text Data}
+
+Since the dataset is imbalanced, we can generate additional text data. Common approaches include, {replacing words with synonyms}, {translating text to another language and translating it back}, {paraphrasing sentences}. These techniques create new samples while preserving the original meaning.
+
+\noindent\textbf{Generating New Text Using Back Translation}
+
+In back translation:
+
+{\linespread{0.8}\selectfont
+\begin{enumerate}
+    \item A sentence is translated into another language.
+    \item The translated sentence is then converted back into English.
+\end{enumerate}
+}
+
+\noindent This process often produces a sentence that has the same meaning but slightly different wording. These newly generated sentences can be added to the training dataset to improve the model.
+
+In this implementation, English text is translated into another language and then back into English using the \textbf{Google Translate API}.
+
+\noindent\textbf{Complete Text Translation Pipeline}
+
+\noindent If we translate sentences only through one language (e.g., Hindi), we may obtain duplicate sentences when translating back to English. To reduce duplication, we randomly translate the sentence through several different languages before translating it back to English.
+
+Here, we use a mix of {Indian and international languages}:
+
+{\linespread{0.3}\selectfont
+\begin{itemize}
+    \item bn $\rightarrow$ Bengali
+    \item gu $\rightarrow$ Gujarati
+    \item ml $\rightarrow$ Malayalam
+    \item mr $\rightarrow$ Marathi
+    \item or $\rightarrow$ Oriya
+    \item ta $\rightarrow$ Tamil
+    \item fr $\rightarrow$ French
+    \item de $\rightarrow$ German
+    \item js $\rightarrow$ Japanese
+    \item it $\rightarrow$ Italian
+\end{itemize}
+}
+For each generated sentence:
+
+{\linespread{0.8}\selectfont
+\begin{enumerate}
+    \item A random news headline is selected
+    \item A random language is selected
+    \item The sentence is translated to that language
+    \item The translated sentence is translated back to English
+    \item The generated sentence is added to the training dataset
+\end{enumerate}
+}
+
+% \begin{figure}[H]
+%     \centering
+%     %\captionsetup{justification=raggedright, singlelinecheck=false}
+%     \includegraphics[width=0.6\textwidth]{Translate00.png}
+%     %\caption{Translation Pipeline}
+% \end{figure}
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.55\textwidth]{TranslateNew.png}
+    \caption{Translation Pipeline}
+\end{figure}
+
+\noindent\textbf{Applying the Translation Pipeline to the Data}
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.35\textwidth]{class_imbalance.png}
+    %\caption{Class Imbalance}
+\end{figure}
+\noindent To address class imbalance, the number of samples in minority classes is increased to 1000. Since the neutral class already has sufficient samples, no augmentation is performed for it.
+
+
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.5\textwidth]{class_imbalance_after_translate.png}
+    %\caption{Results after Translation}
+\end{figure}
+
+\subsection{Preparing the Data after Translation}
+We separate the {text data (features)} and {sentiment labels (target)} and then convert {Text to TF-IDF Features}.
+
+\begin{figure}[H]
+    \centering
+    \captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.7\textwidth]{data_prep_after_translate.png}
+\end{figure}
+
+
+\subsection{Logistic Regression on Augmented Data}
+\begin{figure}[H]
+    \centering
+    %\captionsetup{justification=raggedright, singlelinecheck=false}
+    \includegraphics[width=0.5\textwidth]{log_reg_on_aug_data.png}
+    \caption{Logistic Regression on Augmented Data}
+\end{figure}
+
+\subsubsection{Model Performance}
+
+The logistic regression model achieves:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item High accuracy on the {training dataset}
+    \item Lower accuracy on the {test dataset}
+\end{itemize}
+}
+\noindent This indicates {overfitting}, meaning the model has learned the training data very well but does not generalize as effectively to unseen data.
+
+\vspace{0.5cm}
+\noindent\textbf{Comparing Test Accuracy Before and After Text Generation:}
+
+\noindent Earlier, when the dataset was {not balanced}, the logistic regression model achieved a {test accuracy of approximately 0.72}. After generating additional training samples using back-translation and balancing the dataset, the model was trained again using the augmented data. Although text generation increased the number of training samples and removed the class imbalance, the {test accuracy decreased compared to the earlier result}. This suggests that while the model learned the augmented training data well, some of the generated samples may not generalize effectively to unseen data.
+
+This result demonstrates that {data augmentation does not always guarantee better model performance}. The effectiveness of text generation depends on factors such as the quality of generated sentences, the dataset characteristics and the machine learning model being used.
+
+\section{FinBERT Based Sentiment Analysis}
+FinBERT is a pre-trained language model specifically designed for financial text analysis. It is based on the architecture of BERT, which is a transformer-based model developed by Google for NLP tasks.
+Unlike general-purpose BERT, FinBERT is fine-tuned on financial text datasets, enabling it to better understand domain-specific vocabulary, tone and context found in financial documents such as earnings reports, news articles and analyst opinions.
+
+\subsection{BERT}
+BERT (Bidirectional Encoder Representations from Transformers) is a pre-trained language model developed by Google in 2018 for a wide range of Natural Language Processing (NLP) tasks. It is based on the Transformer architecture and is designed to understand the context of words in a sentence more effectively than previous models.
+The key innovation of BERT is its bidirectional learning. That means it reads text from both left and right simultaneously, allowing it to capture deeper contextual relationships.
+
+
+Before BERT, most models processed text either left-to-right or right-to-left, without fully capturing surrounding context. For example, in the phrases ``bank of a river'' and ``bank account'', earlier models struggled to distinguish the meaning of the word ``bank''. BERT overcomes this limitation by considering both directions of context.
+
+
+\subsection{Architecture of BERT}
+BERT consists of three main components. Input Embedding Layer, Stack of Transformer Encoder Layers, Task-specific Output Layer and there is no decoder in BERT.
+
+\noindent\textbf{Input Embedding Layer}
+
+\noindent Each input token is represented as the sum of three embeddings:
+\vspace{-0.5cm}
+\[
+\mathbf{x}_i = \mathbf{e}_i^{(token)} + \mathbf{e}_i^{(segment)} + \mathbf{e}_i^{(position)}
+\]
+where token embedding encodes the meaning of the word, segment embedding distinguishes between sentences and positional embedding encodes the order of tokens.
+
+\noindent Special tokens used in BERT:
+
+{\linespread{0.6}\selectfont
+\begin{itemize}
+    \item \texttt{[CLS]}: Used for classification tasks
+    \item \texttt{[SEP]}: Used to separate sentences
+\end{itemize}
+}
+
+\noindent\textbf{Transformer Encoder Layer}
+
+\noindent The Transformer encoder is the fundamental building block of BERT. It consists of multiple identical layers stacked together, where each layer transforms the input representation into a more context-aware form. Each encoder layer contains three main components. Self-Attention Mechanism, Multi-Head Attention, Feedforward Neural Network. Additionally, residual connections and layer normalization are applied after each sublayer.
+
+\noindent\textbf{1. Self-Attention Mechanism}
+
+\noindent Self-attention allows each token in a sequence to attend to every other token, enabling the model to capture contextual relationships.
+\vspace{0.5cm}
+
+\noindent Given an input matrix: $X \in \mathbb{R}^{n \times d}$
+
+\noindent We compute three matrices: $Q = XW_Q, \quad K = XW_K, \quad V = XW_V$
+\noindent where $Q$ is Query matrix $K$ is Key matrix $V$ is Value matrix.
+
+\noindent The attention output is defined as:
+\vspace{-5mm}
+\[
+\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V
+\]
+\vspace{-10mm}
+
+\noindent The term $QK^T$ represents the similarity between tokens in the sequence. The scaling factor $\sqrt{d_k}$ is applied to stabilize the gradients during training. The softmax function converts these similarity scores into probabilities, indicating the relative importance of each token. Finally, the multiplication with $V$ produces a weighted representation of the input, where each token aggregates information from other relevant tokens. Thus, each word gathers information from all other words based on relevance.
+
+\noindent\textbf{2. Multi-Head Attention}
+
+\noindent Instead of applying a single attention function, the model uses multiple attention heads:
+\vspace{-3mm}
+\[
+\text{head}_i = \text{Attention}(Q_i, K_i, V_i)
+\]
+{
+\vspace{-1cm}
+}
+
+\noindent The outputs are concatenated:
+\vspace{-7mm}
+
+\[
+\text{MultiHead}(X) = \text{Concat}(\text{head}_1, \dots, \text{head}_h) W_O
+\]
+\vspace{-13mm}
+
+\noindent Each head captures different types of relationships in the data. This enhances the model's ability to learn complex patterns and improves its overall representational power.
+
+\noindent\textbf{3. Feedforward Neural Network (FFN)}
+
+\noindent After attention, each position is passed through a fully connected neural network:
+{
+\vspace{-2mm}
+}
+\[
+\text{FFN}(x) = \max(0, xW_1 + b_1) W_2 + b_2
+\]
+
+\noindent The feedforward network is applied independently to each token in the sequence. It introduces non-linearity through the use of the ReLU activation function and enhances the transformation of features into more expressive representations.
+
+\noindent\textbf{4. Residual Connections and Layer Normalization}
+
+\noindent To improve training stability and allow better gradient flow, residual connections and layer normalization are applied after each sublayer.
+
+\noindent For the attention sublayer: $H_1 = \text{LayerNorm}(X + \text{MultiHead}(X))$
+
+\vspace{-0.08cm}
+\noindent For the feedforward sublayer: $H_2 = \text{LayerNorm}(H_1 + \text{FFN}(H_1))$
+
+\noindent Residual connections help prevent the vanishing gradient problem, while layer normalization ensures faster and more stable convergence during training.
+
+\noindent\textbf{Pre-training Objectives}
+
+\noindent BERT is pre-trained using two main tasks:
+
+\vspace{-0.2cm}
+
+
+\begin{enumerate}
+
+\item{Masked Language Modeling (MLM)}
+
+\vspace{-0.2cm}
+
+In this task, some tokens in the input sequence are randomly masked and the model is trained to predict them:
+
+
+\vspace{-0.8cm}
+
+\[
+\mathcal{L}_{MLM} = - \sum_{i \in M} \log P(w_i \mid \text{masked input})
+\]
+\vspace{-0.5cm}
+
+This helps the model learn bidirectional context.
+
+\item{Next Sentence Prediction (NSP)}
+\vspace{-0.2cm}
+
+In this task, the model predicts whether one sentence follows another:
+
+\vspace{-0.8cm}
+
+\[
+\mathcal{L}_{NSP} = - \log P(y \mid \mathbf{h}_{CLS})
+\]
+\vspace{-1cm}
+
+This helps the model understand relationships between sentences.
+\end{enumerate}
+
+\noindent\textbf{Task-Specific Output Layer}
+
+\noindent The task-specific output layer is added on top of BERT to modify it for different tasks. BERT itself produces contextual embeddings which are then passed to a final layer depending on the application.
+
+\noindent For classification tasks, the representation of the \texttt{[CLS]} token is used:
+
+\vspace{-0.8cm}
+
+\[
+\hat{y} = \text{softmax}(W \mathbf{h}_{CLS} + b)
+\]
+\vspace{-1cm}
+
+\noindent where $W$ and $b$ are trainable parameters.
+
+\noindent For token-level tasks, predictions are made for each token:
+
+\vspace{-0.8cm}
+
+\[
+\hat{y}_i = \text{softmax}(W \mathbf{h}_i + b)
+\]
+\vspace{-0.8cm}
+
+\noindent Thus, the output layer is task-dependent and enables BERT to be applied to a wide range of NLP problems.
+
+\subsection{FinBERT Model}
+
+FinBERT is a domain-specific adaptation of BERT that is fine-tuned on financial text datasets. While it retains the same architecture as BERT, it is trained on financial data to better understand domain-specific vocabulary, tone and context.
+
+Unlike general-purpose BERT, FinBERT is optimized for financial sentiment analysis tasks, making it more effective in analyzing financial news, reports and market-related text.
+
+% \begin{figure}[H]
+% \centering
+% \scalebox{0.9}{
+
+% \begin{tikzpicture}[node distance=1.6cm]
+
+% % Styles
+% \tikzstyle{startstop} = [
+%     ellipse,
+%     draw=blue!50!black,
+%     top color=blue!15,
+%     bottom color=blue!50,
+%     align=center,
+%     minimum width=3cm,
+%     minimum height=1cm
+% ]
+
+% \tikzstyle{process} = [
+%     rectangle,
+%     draw=teal!60!black,
+%     top color=teal!15,
+%     bottom color=teal!45,
+%     align=center,
+%     minimum width=5cm,
+%     minimum height=1cm
+% ]
+
+% \tikzstyle{arrow} = [thick,->,>=Stealth]
+
+% \tikzset{
+%     every node/.style={drop shadow}
+% }
+
+% % Nodes
+% \node (start) [startstop] {Start};
+
+% \node (input) [process, below of=start] {Input Financial Text};
+
+% \node (token) [process, below of=input] {Tokenization (WordPiece)};
+
+% \node (embed) [process, below of=token] {Embedding Layer\\(Token + Segment + Position)};
+
+% \node (encoder) [process, below of=embed] {Transformer Encoder\\(Self-Attention + Multi-Head + FFN + LayerNorm)};
+
+% \node (cls) [process, below of=encoder] {[CLS] Representation};
+
+% \node (fc) [process, below of=cls] {Fully Connected Layer + Softmax};
+
+% \node (output) [process, below of=fc] {Sentiment Output\\(Positive / Neutral / Negative)};
+
+% \node (end) [startstop, below of=output] {End};
+
+% % Arrows
+% \draw [arrow] (start) -- (input);
+% \draw [arrow] (input) -- (token);
+% \draw [arrow] (token) -- (embed);
+% \draw [arrow] (embed) -- (encoder);
+% \draw [arrow] (encoder) -- (cls);
+% \draw [arrow] (cls) -- (fc);
+% \draw [arrow] (fc) -- (output);
+% \draw [arrow] (output) -- (end);
+
+% \end{tikzpicture}
+% }
+
+% \caption{Flowchart of FinBERT Model}
+% \end{figure}
+
+
+
+
+\subsection{FinBERT Model Implementation}
+
+
+The FinBERT model was implemented using the same labeled dataset used in the previous section. Data augmentation was performed on the training set using back-translation. Tokenization was carried out using the FinBERT tokenizer with padding and truncation applied to ensure uniform input length. The pre-trained FinBERT model (\texttt{yiyanghkust/finbert-tone}) was then fine-tuned on the processed dataset using TensorFlow. The model was trained using the Adam optimizer and sparse categorical cross-entropy loss for multi-class classification.
+
+After training, the model was evaluated on the test dataset. Performance was assessed using accuracy, a classification report and a confusion matrix, with results presented in Figure 5.8.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{FinBERT_Results.png}
+\caption{Performance evaluation of the FinBERT model}
+\label{fig:finbert_result}
+\end{figure}
+
+
+\noindent The FinBERT model achieved an overall accuracy of approximately 84\% on the test dataset. Class-wise performance shows that the neutral class (1) performed the best with a precision of 0.89, recall of 0.85 and F1-score of 0.87, likely due to its higher representation in the dataset. The negative class (0) achieved a precision of 0.76, recall of 0.88 and F1-score of 0.82, indicating good recall but slightly lower precision. The positive class (2) showed relatively balanced performance with a precision of 0.77, recall of 0.78 and F1-score of 0.78. The confusion matrix further indicates that most misclassifications occur between the neutral and positive classes, reflecting the inherent similarity in financial sentiment expressions. Overall, the model demonstrates strong capability in capturing domain-specific sentiment patterns, with slightly reduced performance on minority or closely related classes.

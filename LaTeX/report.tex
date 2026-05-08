@@ -1,0 +1,225 @@
+\documentclass[12pt,a4wide]{report}
+
+\usepackage{amsthm,amssymb,mathrsfs,setspace,pstricks}
+\usepackage{amsfonts,amscd, graphicx, array, multicol, caption, color}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+\usepackage{epsfig}
+\usepackage{float, here}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{graphicx}
+%\usepackage{hyperref}
+%\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, shadows}
+
+\usepackage{placeins}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{notation}[theorem]{Notation}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\renewcommand{\baselinestretch}{1.5}
+
+%\includeonly{chapter2}
+
+
+\begin{document}
+
+%\pagenumbering{arabic} \setcounter{page}{1}
+
+% --------------- Title page -----------------------
+\begin{titlepage}
+\enlargethispage{3cm}
+
+\begin{center}
+
+\vspace*{-2cm}
+
+\textbf{\Large SUMMARIZATION AND SENTIMENT ANALYSIS OF FINANCIAL TEXTS}
+
+\vfill
+
+ A Project Report Submitted \\
+ in Partial Fulfilment of the Requirements  \\
+  for the Degree of  \\[10pt]
+
+ {\Large \bf MASTER OF SCIENCE}\\[5pt]
+ in \\
+ {\large \bf Mathematics and Computing}
+
+ \vfill
+
+{\large {\em by}}\\[5pt]
+{\large\bf {Debabrata Paul and Prashant Kumar Chauhan}}\\[5pt]
+{\large (Roll Number: 242123009 and 242123021)}
+
+\vfill
+\includegraphics[height=2.5cm]{iitg.jpg}
+
+\vspace*{0.5cm}
+
+{\em\large to the}\\[10pt]
+{\bf\large DEPARTMENT OF MATHEMATICS} \\[5pt]
+{\bf\large \mbox{INDIAN INSTITUTE OF TECHNOLOGY GUWAHATI}}\\[5pt]
+{\bf\large GUWAHATI - 781039, INDIA}\\[10pt]
+{\it\large April 2026}
+\end{center}
+
+\end{titlepage}
+
+\clearpage
+
+% --------------- Certificate page -----------------------
+\pagenumbering{roman} \setcounter{page}{2}
+\begin{center}
+{\Large{\bf{CERTIFICATE}}}\\
+\end{center}
+%\thispagestyle{empty}
+
+\par
+\noindent
+This is to certify that the work contained in this project report
+entitled {\textbf{``Summarization and Sentiment Analysis of Financial Texts"}} submitted by \textbf{Debabrata Paul}, 
+\textbf{Roll Number: 242123009} and \textbf{Prashant Kumar Chauhan}, 
+\textbf{Roll Number: 242123021}, to the Department of Mathematics, Indian Institute of Technology
+Guwahati towards partial requirement of Master of Science in Mathematics and Computing has been carried out by them under my supervision. \\
+
+\par
+\noindent
+It is also certified that, along with literature survey, computational implementations have been carried out and empirical analysis has been done by the students under the project.\\
+
+% \par
+% \noindent
+% It is also certified that, along with literature survey, a few new results are established/computational implementations have been carried out/simulation studies have been carried out/empirical analysis has been done by the student under the project.
+
+% \begin{center}
+% OR
+% \end{center}
+
+%\par
+%\noindent
+%It is also certified that this report is a survey work based on the references in the bibliography. \\
+
+\par
+\noindent
+Turnitin Similarity: 18\%
+
+\vspace{2cm}
+
+\noindent Guwahati~781039 \hfill{\bf Prof. Siddhartha Pratim Chakrabarty}
+
+\noindent April~2026 \hfill Project Supervisor
+
+\clearpage
+
+% --------------- Abstract page -----------------------
+\begin{center}
+{\Large{\bf{ABSTRACT}}}
+\end{center}
+
+\noindent This project focuses on the problem of analyzing large volumes of financial textual data by combining techniques from Natural Language Processing (NLP), specifically text summarization and sentiment analysis. Financial documents such as news articles, reports, and web-based content often contain extensive information, making manual interpretation time-consuming and inefficient. The objective of this work is to develop structured pipelines for extracting and processing such data in a concise and automated manner.
+
+\clearpage
+
+
+% \begin{center}
+% {\Large{\bf{Acknowledgement}}}
+% \end{center}
+
+% I would like to express my sincere gratitude to my project supervisor, Prof.~Siddhartha Pratim Chakrabarty for his invaluable guidance and support throughout this project. \\
+
+% \par
+% \noindent
+% Finally, I am grateful to my family and friends for their constant support and encouragement.
+
+% \vspace*{2cm}
+% \hfill
+% \textbf{Debabrata Paul and Prashant Kumar Chauhan}~~~~\\ \null\hfill Roll Number: 242123009 and 242123021
+
+% \clearpage
+% \setcounter{tocdepth}{1}
+% \tableofcontents
+% \clearpage
+% \listoffigures
+% \listoftables
+
+
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+
+\addcontentsline{toc}{chapter}{List of Figures}
+\listoffigures
+\clearpage
+
+\addcontentsline{toc}{chapter}{List of Tables}
+\listoftables
+\clearpage
+
+
+
+
+\newpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =========== Main chapters starts here. Type in separate files and include the filename here. ==
+% ============================
+
+\input chapter1.tex
+
+\input chapter2.tex
+
+\input chapter3.tex
+
+\input chapter4.tex
+
+\input chapter5.tex
+
+\input chapter6.tex
+
+
+\clearpage
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\nocite{mohan}
+\nocite{asian_paints}
+\nocite{yahoo_stocks_2021}
+\nocite{kaggle_financial_news}
+
+\nocite{luhn1958}
+\nocite{brin1998}
+\nocite{nenkova2005}
+%\nocite{}
+%\nocite{harris1954}
+\nocite{hutto2014vader}
+%\nocite{textblob2014}
+%\nocite{spacy2020}
+\nocite{araci2019finbert}
+\nocite{devlin2019bert}
+\nocite{vaswani2017attention}
+
+\bibliographystyle{unsrt}
+\bibliography{bib.bib}
+
+
+
+% %\nocite{golub} \nocite{gerla}\nocite{liu2024}\nocite{chang}
+% \nocite{mohan}
+% \bibliographystyle{plain}
+% \bibliography{bib}
+
+\end{document}
+

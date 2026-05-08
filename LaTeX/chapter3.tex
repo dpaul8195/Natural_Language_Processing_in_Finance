@@ -1,0 +1,1050 @@
+\chapter{Text Preprocessing}
+
+%\subsection{Importance of Text Preprocessing}
+
+Text preprocessing is a fundamental step in Natural Language Processing (NLP) especially for financial textual data. Since machine learning models require numerical input, raw text must be cleaned and transformed before feature extraction.
+
+Raw text typically contains stopwords (such as the, is, in, may), punctuation marks, extra whitespaces, typographical inconsistencies, acronyms and abbreviations and numerical expressions. If it left unprocessed, these elements increase noise and vocabulary size, thereby negatively affecting model performance.
+
+% \subsection{Stopwords, Normalization and Lemmatization}
+
+% Text preprocessing is a crucial step in Natural Language Processing (NLP) to enhance model performance and improve data quality. One important aspect is the removal of \textbf{stopwords}, which are frequently occurring words that carry minimal semantic meaning. For example, words such as \textit{I, you, may, the} appear often but contribute little to predictive power. In models such as \textbf{Bag of Words}, which rely on word frequency or presence, stopwords tend to dominate the vocabulary and reduce the relative importance of meaningful financial or domain-specific terms. Removing them improves the signal-to-noise ratio.
+
+% Another key preprocessing step involves handling \textbf{punctuation, whitespaces and acronyms}. Punctuation marks and leading or trailing whitespaces are typically removed, as they do not add semantic value in most NLP models. Additionally, acronyms are expanded to ensure consistency in textual representation. For instance, \textit{U.S.} is converted to \textit{United States}. Such normalization enhances uniformity and improves the reliability of downstream analysis.
+
+% Finally, \textbf{lemmatization} is applied to convert words into their base or dictionary form. For example,
+% \begin{center}
+% \textit{intelligence, intelligent, intelligently} $\rightarrow$ \textit{intelligent}
+% \end{center}
+% This process reduces vocabulary size while preserving semantic meaning. Although stemming is a related technique, lemmatization is generally preferred because it maintains linguistically meaningful root words.
+
+
+
+% \subsection{Financial Text vs Social Media Text}
+
+% Corporate financial documents, such as annual reports, earnings reports and financial news articles, are typically well-structured and grammatically consistent. 
+% In contrast, social media text often contains informal language, slang, emojis, sarcasm and mixed languages. 
+% As a result, social media data generally requires more extensive preprocessing to ensure reliability in downstream analysis.
+
+
+
+\section{Tokenization and Lemmatization}
+\subsection{Tokenization Methods}
+Tokenization is the process of breaking text into smaller units called tokens. Tokens may represent words or sentences depending on the task.
+
+\noindent\textbf{Basic Python Tokenization (split):} 
+A simple rule-based method that splits text using spaces or delimiters. It is fast and easy to implement but lacks linguistic understanding. It fails to handle punctuation, abbreviations and special cases effectively.
+
+\noindent\textbf{NLTK Sentence Tokenization (sent\_tokenize):} 
+This method divides text into sentences using linguistic rules and handles abbreviations better than basic approaches. However, it is sensitive to formatting issues and slightly slower than simple methods.
+
+\noindent\textbf{NLTK Word Tokenization (word\_tokenize):} 
+A linguistically informed approach that generates meaningful word tokens and separates punctuation properly. It provides good accuracy but may struggle with noisy text and requires external library support.
+
+\noindent\textbf{WordPunctTokenizer:} 
+This tokenizer splits text aggressively by separating words and punctuation, making it useful for handling contractions. However, it may over-split text and break meaningful word structures.
+
+The comparison of the Tokenization methods is done in Table~3.1.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{3.7cm}|p{1.8cm}|p{1.8cm}|p{3.4cm}|p{3cm}|}
+\hline
+\textbf{Method} & \textbf{Accuracy} & \textbf{Speed} & \textbf{Language Handling} & \textbf{Main Limitation} \\
+\hline
+split() & Low & Very Fast & Poor & Not robust \\
+sent\_tokenize() & Medium & Moderate & Good (sentences) & Sensitive to text quality \\
+word\_tokenize() & High & Moderate & Good (words) & Requires setup \\
+WordPunctTokenizer & Medium & Fast & Good (punctuation) & Over-splitting \\
+\hline
+\end{tabular}
+\caption{Comparison of Tokenization Methods}
+\end{table}
+
+\subsection{Lemmatization}
+\vspace{-0.3cm}
+
+Lemmatization is a text preprocessing technique in NLP that converts words into their base or dictionary form (lemma) while preserving their semantic meaning.
+
+\noindent\textbf{Basic Lemmatization (WordNet):} Simple and lightweight, but may fail to correctly lemmatize verbs without part-of-speech (POS) information.
+
+\noindent\textbf{Lemmatization with POS tagging:} More accurate and linguistically meaningful, as it correctly handles verbs and adjectives, but requires additional computation and implementation effort.
+
+\noindent\textbf{spaCy Lemmatization:} Context-aware and highly accurate with automatic POS handling but computationally heavier and requires additional library setup.
+
+
+
+
+
+
+
+
+%noindent
+%\textbf{Summary:} 
+%Basic methods are fast but lack linguistic accuracy, whereas NLTK-based approaches provide more meaningful tokenization with slightly higher complexity. Word-level tokenization offers the best balance, while WordPunctTokenizer is useful when detailed punctuation separation is required.
+
+% \noindent\textbf{Example Financial Text}
+% \vspace{-0.1cm}
+% {\linespread{0.9}\selectfont
+% \begin{verbatim}
+% mkt = "The stock index increased by 20% in the U.S. today.
+%        This increase surprised many analysts."
+% \end{verbatim}
+% }
+
+% \subsubsection*{Basic Word Tokenization Using \texttt{split()}}
+
+% \begin{verbatim}
+% print(mkt.split(" "))
+% \end{verbatim}
+
+% \textbf{Observations:}
+
+% \begin{itemize}
+%     \item Stopwords appear frequently.
+%     \item Punctuation remains attached to words (e.g., \textit{today.}).
+%     \item Acronyms such as \textit{U.S.} are not handled intelligently.
+% \end{itemize}
+
+% \subsubsection*{Sentence Tokenization Using \texttt{split(".")}}
+
+% \begin{verbatim}
+% print(mkt.split("."))
+% \end{verbatim}
+
+% \textbf{Limitations:}
+
+% \begin{itemize}
+%     \item Acronyms such as \textit{U.S.} are incorrectly split.
+%     \item Empty strings may appear.
+%     \item Not linguistically robust.
+% \end{itemize}
+
+% Hence, \texttt{split()} is unsuitable for advanced NLP tasks.
+
+% \subsection{Using NLTK for Tokenization}
+
+% To perform linguistically accurate tokenization, the \textbf{NLTK (Natural Language Toolkit)} library is used.
+
+% \subsubsection{Sentence Tokenization}
+
+% \begin{verbatim}
+% from nltk.tokenize import sent_tokenize
+% sent_tokenize(mkt)
+% \end{verbatim}
+
+% \textbf{Advantages:}
+
+% \begin{itemize}
+%     \item Correctly handles abbreviations such as \textit{U.S.}
+%     \item Detects sentence boundaries intelligently.
+% \end{itemize}
+
+% \textbf{Limitations:}
+
+
+% Tokenization may be sensitive to:
+
+% \begin{itemize}
+%     \item Ellipses (...)
+%     \item Improper capitalization
+% \end{itemize}
+
+% These issues are more common in informal text.
+
+% \subsubsection{Word Tokenization}
+
+% \begin{verbatim}
+% from nltk.tokenize import word_tokenize
+% word_tokenize(mkt)
+% \end{verbatim}
+
+% \textbf{Observations:}
+
+% \begin{itemize}
+%     \item Punctuation is separated.
+%     \item Numbers are treated as individual tokens.
+% \end{itemize}
+
+% \subsubsection{Handling Contractions}
+
+% \begin{verbatim}
+% from nltk.tokenize import WordPunctTokenizer
+% WordPunctTokenizer().tokenize("I can't do it.")
+% \end{verbatim}
+
+% Different tokenizers treat contractions differently. The choice depends on the application.
+
+% \subsubsection{Stopword Removal}
+
+% \begin{verbatim}
+% from nltk.corpus import stopwords
+% stopwords_list = stopwords.words('english')
+% \end{verbatim}
+% \textbf{Case-Sensitive Removal:}
+
+% \begin{verbatim}
+% mkt_words = word_tokenize(mkt)
+% mkt_words = [word for word in mkt_words
+%              if word.lower() not in stopwords_list]
+% \end{verbatim}
+
+% Converting to lowercase ensures consistent stopword filtering.
+
+% \textbf{Removing Both Numbers and Punctuation}
+
+% \begin{verbatim}
+% mkt_words = [word for word in mkt_words if word.isalpha()]
+% \end{verbatim}
+% \textbf{Removing Only Punctuation}
+
+% \begin{verbatim}
+% import string
+% mkt_words = [word for word in mkt_words
+%              if word not in string.punctuation]
+% \end{verbatim}
+% \vspace{-0.5cm}
+
+% \subsection{Lemmatization}
+% \vspace{-0.3cm}
+
+% Lemmatization is a text preprocessing technique in NLP that converts words into their base or dictionary form (lemma) while preserving their semantic meaning.
+
+% \noindent\textbf{Basic Lemmatization (WordNet):} Simple and lightweight, but may fail to correctly lemmatize verbs without part-of-speech (POS) information.
+
+% \noindent\textbf{Lemmatization with POS tagging:} More accurate and linguistically meaningful, as it correctly handles verbs and adjectives, but requires additional computation and implementation effort.
+
+% \noindent\textbf{spaCy Lemmatization:} Context-aware and highly accurate with automatic POS handling, but computationally heavier and requires additional library setup.
+
+%\noindent\textbf{Stemming (Porter/Snowball):} Very fast and reduces dimensionality, but may distort word meaning and does not produce valid dictionary forms.
+
+%\noindent
+%Lemmatization is generally preferred over stemming in NLP tasks as it preserves the semantic meaning of words while reducing them to their base forms.
+% \begin{verbatim}
+% from nltk.stem import WordNetLemmatizer
+% lemma = WordNetLemmatizer()
+% lemmatized_words = [lemma.lemmatize(word) for word in mkt_words]
+% \end{verbatim}
+
+% \textbf{Observation:}
+
+% The default NLTK lemmatizer may not always correctly convert verbs 
+% (e.g., \textit{increased} $\rightarrow$ \textit{increase}) unless part-of-speech tags are specified.
+
+% Modern NLP libraries such as spaCy may provide improved lemmatization performance.
+
+
+
+% \subsection*{Comparison of Lemmatization Approaches}
+
+% \begin{itemize}
+%     \item \textbf{Basic Lemmatization (WordNet)}: Simple and lightweight, but may fail to correctly lemmatize verbs without part-of-speech (POS) information.
+    
+%     \item \textbf{Lemmatization with POS tagging}: More accurate and linguistically meaningful, as it correctly handles verbs and adjectives, but requires additional computation and implementation effort.
+    
+%     \item \textbf{spaCy Lemmatization}: Context-aware and highly accurate with automatic POS handling, but computationally heavier and requires additional library setup.
+    
+%     \item \textbf{Stemming (Porter/Snowball)}: Very fast and reduces dimensionality, but may distort word meaning and does not produce valid dictionary forms.
+% \end{itemize}
+
+
+% \noindent
+% Lemmatization is generally preferred over stemming in NLP tasks as it preserves the semantic meaning of words while reducing them to their base forms.
+
+
+
+
+
+
+
+\section{Preprocessing Pipeline}
+
+The complete preprocessing workflow can be summarized as follows:
+
+{\linespread{0.8}\selectfont
+\begin{enumerate}
+    \item Convert text to lowercase.
+    \item Perform sentence and word tokenization.
+    \item Remove stopwords.
+    \item Remove punctuation and/or numbers.
+    \item Apply lemmatization.
+    \item Store the cleaned tokens for feature extraction.
+\end{enumerate}
+}
+
+%This preprocessing stage ensures that the textual data is clean, consistent and suitable for numerical transformation in subsequent machine learning models.
+
+
+
+
+% \subsection*{Comparison of Tokenization Methods}
+
+% \begin{itemize}
+%     \item \textbf{\texttt{split(" ")}}: Simple and fast, but keeps punctuation attached and fails on abbreviations.
+    
+%     \item \textbf{\texttt{split(".")}}: Easy to implement, but breaks abbreviations and is not robust.
+    
+%     \item \textbf{\texttt{sent\_tokenize}}: Handles abbreviations and detects sentence boundaries well, but slightly slower.
+    
+%     \item \textbf{\texttt{word\_tokenize}}: Produces linguistically meaningful tokens and separates punctuation; recommended for most NLP tasks.
+    
+%     \item \textbf{\texttt{WordPunctTokenizer}}: Handles punctuation and contractions well, but may over-split text.
+% \end{itemize}
+
+% \section{Advanced Linguistic Processing with spaCy}
+
+
+% spaCy provides an industrial-strength NLP pipeline that includes:
+
+% \begin{itemize}
+%     \item Tokenization
+%     \item Lemmatization
+%     \item Part-of-Speech (POS) tagging
+%     \item Named Entity Recognition (NER)
+% \end{itemize}
+
+% In this project, the \texttt{en\_core\_web\_sm} model is used. This is a lightweight English pipeline trained on web text.
+
+
+% \subsection{Applying Lemmatization}
+
+% \begin{verbatim}
+% import spacy
+% nlp = spacy.load("en_core_web_sm")
+% doc = nlp(mkt)
+% print([token.lemma_ for token in doc])
+% \end{verbatim}
+
+% \textbf{Observation:}
+
+% \begin{itemize}
+%     \item spaCy correctly converts \textit{increased} $\rightarrow$ \textit{increase}.
+%     \item Stopwords and punctuation are still present and must be removed separately.
+%     \item Additional linguistic attributes are available.
+% \end{itemize}
+
+% \subsection{Part-of-Speech Tags}
+
+% \begin{verbatim}
+% print([token.pos_ for token in doc])
+% \end{verbatim}
+
+% POS tagging enables selective preprocessing, such as retaining only nouns and verbs for financial sentiment analysis.
+
+% \section{Text Normalization and Correction}
+
+% \subsection{Spelling Correction Using TextBlob}
+
+% Social media text frequently contains typographical errors. 
+% The \texttt{TextBlob} library provides a basic spelling correction mechanism.
+
+% \begin{verbatim}
+% from textblob import TextBlob
+% TextBlob("I havv gonn there.").correct()
+% \end{verbatim}
+
+% \textbf{Limitation:}
+
+% \begin{itemize}
+%     \item Over-correction may occur.
+%     \item Sentiment intensity may be reduced.
+% \end{itemize}
+
+% Example:
+
+% \begin{verbatim}
+% TextBlob("I looove this product! It is tooo gooood!").correct()
+% \end{verbatim}
+
+% Words such as \textit{tooo} may be incorrectly converted to \textit{took}, altering meaning.
+
+% \subsection{Slang and Grammar Correction}
+
+% The \texttt{GingerIt} library can correct informal or slang-heavy text. 
+% However, it is deprecated in modern environments and was not implemented in this project.
+
+% Slang correction is particularly relevant for:
+
+% \begin{itemize}
+%     \item Twitter data
+%     \item Reddit discussions
+%     \item Informal product reviews
+% \end{itemize}
+
+% It is generally unnecessary for structured financial documents.
+
+% \subsection{Language Translation}
+
+% Multilingual financial discussions may require translation into a common language (e.g., English).
+
+% The \texttt{googletrans} library was used for translation.
+
+% \begin{lstlisting}
+% from googletrans import Translator
+% translator = Translator()
+% translator.translate("यह मोबाइल फोन बहुत अच्छा है",
+%                      src="hi", dest="en").text
+% \end{lstlisting}
+
+% Translation is useful when processing multilingual social media data. 
+% It is typically unnecessary for structured annual reports or financial disclosures.
+
+%\subsection{Complete Text Cleaning Pipeline}
+
+\noindent To streamline preprocessing, all steps are combined into a reusable function.
+
+{\linespread{0.8}\selectfont
+\begin{verbatim}
+from nltk.tokenize import word_tokenize
+from nltk.corpus import stopwords
+stopwords = stopwords.words('english')
+
+def clean_text(text):
+    words1 = word_tokenize(text)
+    words1 = [word.lower() for word in words1]
+    doc = nlp(" ".join(words1))
+    words2 = [word.lemma_ for word in doc]
+    words3 = [word for word in words2
+              if word not in stopwords and word.isalpha()]
+    final_text = " ".join(words3)
+    return final_text
+\end{verbatim}
+}
+% \textbf{Design Rationale:}
+
+% \begin{enumerate}
+%     \item Lowercasing ensures uniform comparison.
+%     \item Lemmatization precedes stopword removal for consistent filtering.
+%     \item \texttt{isalpha()} removes numbers and punctuation.
+% \end{enumerate}
+
+\noindent Furthermore, spaCy provides an industrial-strength NLP pipeline that includes tokenization, lemmatization, part-of-speech (POS) tagging and named entity recognition (NER).
+
+% \subsection{Preprocessing Using the \texttt{cleantext} Library}
+
+% The \texttt{cleantext} package provides a configurable preprocessing pipeline.
+
+% {\linespread{0.8}\selectfont
+% \begin{verbatim}
+% from cleantext import clean
+% clean(mkt, stopwords=True,
+%       lowercase=True,
+%       numbers=True,
+%       punct=True)
+% \end{verbatim}
+% }
+% \noindent Optional stemming:
+% {\linespread{0.8}\selectfont
+% \begin{verbatim}
+% clean(mkt, stopwords=True,
+%       lowercase=True,
+%       numbers=True,
+%       punct=True,
+%       stemming=True)
+% \end{verbatim}
+% }
+% \noindent Stemming reduces words to truncated forms rather than meaningful lemmas.
+
+\section{Feature Engineering for Text Representation}
+\subsection{Word Frequency Distribution}
+
+Word frequency analysis helps identify dominant themes in text by examining the occurrence of words. This is performed using the \texttt{FreqDist} function from the \texttt{nltk.probability} library. The most frequent terms highlight important topics within the data and 
+% aid in identifying dominant financial terms, detecting topic emphasis and 
+conducting preliminary exploratory data analysis.
+
+
+% Word frequency analysis helps identify dominant themes in text.
+
+% \begin{verbatim}
+% from nltk.probability import FreqDist
+% FreqDist(clean_text(mkt).split())
+% \end{verbatim}
+
+% Plotting the top $n$ words:
+
+% \begin{verbatim}
+% n = 5
+% FreqDist(clean_text(mkt).split()).plot(n)
+% \end{verbatim}
+
+% Frequency distribution is useful for:
+
+% \begin{itemize}
+%     \item Identifying dominant financial terms
+%     \item Detecting topic emphasis
+%     \item Preliminary exploratory data analysis
+% \end{itemize}
+
+\subsection{Additional Preprocessing Techniques}
+
+% \noindent\textbf{Lowercasing Standardization.} 
+% All tokens are converted to lowercase to avoid duplicate lexical representations. 
+% For example, \textit{Market} and \textit{market} are normalized to \textit{market}.
+
+% \vspace{0.5em}
+\noindent\textbf{Frequency-Based Filtering:} 
+Extremely rare words and highly frequent terms may be removed using predefined frequency thresholds to reduce noise and improve model generalization.
+
+\vspace{0.5em}
+\noindent\textbf{N-gram Construction:} 
+Instead of using only unigrams, multi-word expressions such as bigrams (e.g., \textit{stock market}) and trigrams (e.g., \textit{interest rate hike}) are constructed to better capture contextual dependencies.
+
+\vspace{0.5em}
+\noindent\textbf{Named Entity Filtering:} 
+Using spaCy’s Named Entity Recognition (NER), entities can be extracted and selectively retained for structured analysis.
+% \vspace{-0.3cm}
+% \begin{verbatim}
+% [(ent.text, ent.label_) for ent in doc.ents]
+% \end{verbatim}
+
+\noindent Entities such as organizations, countries, monetary values and dates may be analyzed separately to enhance domain-specific insights.
+
+\section{Complete Preprocessing Workflow Summary}
+
+The full preprocessing framework implemented in this project consists of:
+
+{\linespread{0.8}\selectfont
+\begin{enumerate}
+    \item Text normalization (lowercasing)
+    \item Tokenization (NLTK / spaCy)
+    \item Lemmatization (spaCy preferred)
+    \item Stopword removal
+    \item Punctuation and number removal
+    % \item Optional spelling correction
+    % \item Optional translation
+    \item Frequency analysis and exploratory checks
+\end{enumerate}
+}
+This structured pipeline ensures that raw textual data is transformed into a clean, consistent and analysis-ready format suitable for feature extraction and machine learning models.
+
+\section{Applying the Pipeline to a Large Document}
+
+To evaluate the robustness of the preprocessing pipeline, it was applied to a large financial document, \textit{Shades of Sustainability: Sustainability Report 2018--19} by Asian Paints.
+\vspace{0.6cm}
+
+
+
+\noindent\textbf{Loading the Document}
+{\linespread{0.8}\selectfont
+\begin{verbatim}
+asPaints = ""
+with open(`AsianPaint-SR-2019.txt', encoding=`utf8') as f:
+    asPaints = f.read()
+\end{verbatim}
+}
+%The document is read in UTF-8 encoding to ensure correct interpretation of special characters.
+
+\noindent\textbf{Applying the Cleaning Pipeline}
+\vspace{-0.5cm}
+\begin{verbatim}
+cleaned_words = clean_text(asPaints)
+\end{verbatim}
+
+% The \texttt{clean\_text()} function performs:
+
+% \begin{itemize}
+%     \item Lowercasing
+%     \item Tokenization
+%     \item Lemmatization
+%     \item Stopword removal
+%     \item Removal of punctuation and numbers
+% \end{itemize}
+
+\noindent\textbf{Frequency Distribution Analysis}
+\vspace{-0.2cm}
+{\linespread{0.8}\selectfont
+\begin{verbatim}
+from nltk.probability import FreqDist
+FreqDist(cleaned_words.split()).plot(20)
+\end{verbatim}
+}
+
+\noindent The top 20 most frequent words provide insight into dominant themes within the financial report.
+
+% Frequency analysis in large corporate documents often highlights:
+
+% \begin{itemize}
+%     \item Sustainability-related terms
+%     \item Operational metrics
+%     \item Regulatory compliance language
+% \end{itemize}
+
+\noindent\textbf{Word Cloud Visualization}
+
+%Word clouds offers a visual representation of word frequency.
+{\linespread{0.8}\selectfont
+\begin{verbatim}
+from wordcloud import WordCloud
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(15,15))
+plt.imshow(WordCloud().generate(cleaned_words))
+plt.axis(`off')
+\end{verbatim}
+}
+Larger words indicate higher frequency within the cleaned document.
+
+\subsubsection{Domain-Specific Stopword Expansion}
+
+\noindent In formal financial documents, frequently repeated terms may not carry meaningful analytical value. 
+For example, words such as \textit{factory}, \textit{product}, or the company name itself may dominate the frequency distribution. Subsequently, custom stopwords were introduced and the pipeline was reapplied.
+
+% \subsection{Custom Stopword List}
+
+% \begin{verbatim}
+% new_stopwords = ['factory','waste','asian','paint',
+%                  'e','r','emission','performance',
+%                  'product','n','water']
+
+% stopwords.extend(new_stopwords)
+% \end{verbatim}
+
+% \subsection{Reapplying the Cleaning Pipeline}
+
+% \begin{verbatim}
+% cleaned_words = clean_text(asPaints)
+% FreqDist(cleaned_words.split()).plot(20)
+% \end{verbatim}
+
+% After removing domain-specific stopwords, the frequency distribution becomes more informative and highlights truly meaningful financial and sustainability indicators.
+
+% \subsection{Improved Word Cloud Visualization}
+
+% \begin{verbatim}
+% plt.figure(figsize=(15,15))
+% plt.imshow(WordCloud().generate(cleaned_words))
+% plt.axis('off')
+% \end{verbatim}
+
+% The revised word cloud better represents strategic themes rather than repetitive corporate terminology.
+
+% \section{Additional Large-Document Processing Techniques}
+
+% \subsection{TF-IDF Weighting}
+
+% Term Frequency–Inverse Document Frequency (TF-IDF) reduces the importance of frequently repeated but less informative words.
+
+% \begin{verbatim}
+% from sklearn.feature_extraction.text import TfidfVectorizer
+% vectorizer = TfidfVectorizer(max_features=1000)
+% tfidf_matrix = vectorizer.fit_transform([cleaned_words])
+% \end{verbatim}
+
+% TF-IDF helps emphasize distinctive financial terms.
+
+% \subsection{Bigram and Trigram Analysis}
+
+% Certain financial concepts appear as multi-word expressions:
+
+% \begin{itemize}
+%     \item \textit{net profit}
+%     \item \textit{carbon emission}
+%     \item \textit{operating margin}
+% \end{itemize}
+
+% N-gram modeling captures such phrases.
+
+% \begin{verbatim}
+% from sklearn.feature_extraction.text import CountVectorizer
+% bigram_vectorizer = CountVectorizer(ngram_range=(2,2))
+% bigrams = bigram_vectorizer.fit_transform([cleaned_words])
+% \end{verbatim}
+
+% \subsection{Section-Level Analysis}
+
+% Large reports can be divided into sections:
+
+% \begin{itemize}
+%     \item Chairman’s message
+%     \item Financial statements
+%     \item Sustainability initiatives
+%     \item Risk disclosures
+% \end{itemize}
+
+% Preprocessing can be applied separately to each section to identify thematic differences.
+
+% \subsection{Sentiment Scoring}
+
+% After preprocessing, sentiment analysis can be applied:
+
+% \begin{verbatim}
+% from textblob import TextBlob
+% TextBlob(cleaned_words).sentiment
+% \end{verbatim}
+
+% This provides polarity and subjectivity measures for financial tone analysis.
+
+% \subsection{Computational Considerations}
+
+% Processing large financial documents requires attention to:
+
+% \begin{itemize}
+%     \item Memory efficiency
+%     \item Tokenization speed
+%     \item Avoiding redundant reprocessing
+%     \item Efficient storage (e.g., sparse matrices)
+% \end{itemize}
+
+% For very large corpora, batch processing and vectorized operations are recommended.
+
+% \section{Summary}
+
+% Applying the preprocessing pipeline to a large financial document demonstrates:
+
+% \begin{itemize}
+%     \item Scalability of the cleaning function
+%     \item Importance of domain-specific stopword refinement
+%     \item Effectiveness of frequency-based exploratory analysis
+%     \item Readiness of cleaned text for feature engineering and modeling
+% \end{itemize}
+
+% This step transitions the project from text cleaning to quantitative feature extraction and modeling.
+
+\section{Document--Term Matrix (DTM)}
+
+A Document--Term Matrix (DTM) is a numerical representation of textual data in which rows represent documents, columns represent unique words (terms) and the values represent the frequency of each term in each document.
+
+\noindent Formally, given a collection of $m$ documents and a vocabulary of $n$ unique terms, the DTM is an $m \times n$ matrix:
+
+\vspace{-0.3cm}
+
+\[
+X = [x_{ij}]
+\]
+
+\vspace{-0.3cm}
+
+
+\noindent  where $x_{ij}$ denotes the frequency of term $j$ in document $i$.
+
+\subsection{Motivation}
+
+Computers process numerical data rather than raw text. Therefore, textual documents must be transformed into numeric representations before applying machine learning algorithms, text summarization and sentiment analysis. 
+
+\noindent The Document-Term Matrix (DTM) provides a simple and interpretable representation of textual information.
+
+\subsection{Working of the Document-Term Matrix}
+
+\noindent\textbf{Step 1: Text Preprocessing}
+
+\noindent Each document is first preprocessed. This typically includes converting all text to lowercase, removing punctuation and splitting sentences into individual words (tokens).
+
+\noindent\textbf{Step 2: Vocabulary Construction}
+
+\noindent All unique words from the documents are collected to form the vocabulary:
+
+\vspace{-0.5cm}
+
+\[
+\mathcal{V} = \{w_1, w_2, \dots, w_n\}
+\]
+
+\vspace{-0.3cm}
+
+\noindent Each word in this vocabulary represents a column in the document-term matrix.
+
+\noindent\textbf{Step 3: Frequency Counting}
+
+\noindent For each document, the number of occurrences of every vocabulary word is counted. These frequencies form the entries of the matrix.
+
+\noindent\textbf{Step 4: Matrix Formation}
+
+\noindent Finally, a matrix is constructed where rows represent documents and columns represent vocabulary words. Each element of the matrix indicates how many times a particular word appears in a given document.
+
+% \noindent\textbf{Step 5: Stopword Removal}
+
+% \noindent Common words such as \textit{the}, \textit{is} and \textit{and} can be removed to improve interpretability and reduce the dimensionality of the matrix.
+% \subsection{Dense vs Sparse Representation}
+\vspace{0.5cm}
+\noindent\textbf{Dense Matrix}
+
+\noindent A dense matrix explicitly stores all values, including zeros. The storage complexity is $\mathcal{O}(mn)$.
+
+
+% \[
+% \mathcal{O}(mn)
+% \]
+
+% Example:
+
+% \[
+% \begin{bmatrix}
+% 1 & 2 & 3 \\
+% 4 & 5 & 6 \\
+% 7 & 8 & 0
+% \end{bmatrix}
+% \]
+
+\noindent\textbf{Sparse Matrix}
+
+\noindent A sparse matrix stores only the non-zero elements along with their corresponding positions. The storage complexity is $\mathcal{O}(k)$, where $k \ll mn$.
+Here, $k$ represents the number of non-zero elements in the matrix.
+
+\noindent For example, the matrix
+
+\vspace{-0.2cm}
+\[
+\begin{bmatrix}
+0 & 0 & 5 \\
+0 & 0 & 0 \\
+3 & 0 & 0
+\end{bmatrix}
+\]
+
+\noindent is stored internally as:
+{\linespread{0.1}\selectfont
+\begin{itemize}
+    \item (row 1, col 3) $\rightarrow$ 5
+    \item (row 3, col 1) $\rightarrow$ 3
+\end{itemize}
+}
+
+\noindent\textbf{Why Sparse Matrices Are Necessary in NLP}
+
+\noindent In practical NLP applications, the vocabulary size may exceed 50{,}000 words, while each document typically contains only a few hundred words. Thus,
+$
+k \ll mn
+$. Sparse storage significantly reduces memory usage and improves computational efficiency.
+
+\subsection{Limitations of DTM}
+
+The Document-Term Matrix ignores word order and cannot capture semantic meaning, as it only uses word frequencies. It also has high dimensionality for large vocabularies and treats synonyms as unrelated. Additionally, it suffers from sparsity since most entries in the matrix are zero.
+
+\subsection{Curse of Dimensionality}
+
+As vocabulary size increases, the feature space expands rapidly, resulting in highly sparse representations where many dimensions contain predominantly zero values. This sparsity can increase computational complexity and lead to model overfitting. 
+% To address this issue, dimensionality reduction techniques such as Truncated Singular Value Decomposition (Latent Semantic Analysis) and Principal Component Analysis (PCA) are commonly applied to obtain more compact and informative feature representations.
+
+
+
+
+\section{Term Frequency--Inverse Document Frequency (TF--IDF)}
+
+TF--IDF (Term Frequency--Inverse Document Frequency) is a statistical method used to evaluate how important a word is to a document relative to a collection of documents.
+
+\noindent While a Document--Term Matrix captures raw frequency, TF--IDF adjusts this frequency by penalizing words that appear frequently across many documents. This results in a more informative representation.
+
+\subsection{Motivation}
+
+Certain words appear frequently across all documents and therefore carry little discriminatory power. TF--IDF addresses this issue by increasing the weight of words that are frequent in a single document while simultaneously decreasing the weight of words that are common across many documents.
+
+\noindent In this context, \textit{importance} refers to the ability of a term to distinguish one document from others.
+
+\subsection{Mathematical Components of TF--IDF}
+
+\subsubsection{Term Frequency (TF)}
+
+Term Frequency measures how often a word appears within a document.
+\vspace{-0.3cm}
+\[
+\text{TF}(w, d) =
+\frac{\text{Number of occurrences of } w \text{ in } d}
+{\text{Total number of words in } d}
+\]
+
+\noindent Example:
+
+\noindent Document: \textit{``data science is fun and data is powerful''}
+\vspace{-0.3cm}
+
+
+
+\[
+\text{TF(data)} = \frac{2}{7}, \quad
+\text{TF(science)} = \frac{1}{7}
+\]
+
+
+\noindent\textbf{Inverse Document Frequency (IDF)}
+
+\noindent It measures how rare a word is across the corpus.
+\vspace{-0.3cm}
+\[
+\text{IDF}(w) = \log \left( \frac{N}{DF(w) + 1} \right)
+\]
+%\vspace{-0.5cm}
+
+\noindent where:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item $N$ = total number of documents
+    \item $DF(w)$ = number of documents containing word $w$
+\end{itemize}
+}
+\noindent\textbf{Interpretation:}
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item Common word $\rightarrow$ Low IDF
+    \item Rare word $\rightarrow$ High IDF
+\end{itemize}
+}
+\noindent\textbf{Final TF--IDF Score}
+\vspace{-0.5cm}
+\[
+\text{TF--IDF}(w,d) = \text{TF}(w,d) \times \text{IDF}(w)
+\]
+
+\noindent Thus, a word receives a high score if:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+    \item It appears frequently in a document.
+    \item It appears rarely in other documents.
+\end{itemize}
+}
+\subsection{TF--IDF Matrix Construction and Normalization}
+
+When TF--IDF is computed for all terms and documents, we obtain a weighted matrix where rows represent documents, columns represent vocabulary terms and the values correspond to TF--IDF scores.
+
+\noindent In practice, TF--IDF vectors are often L2-normalized:
+\vspace{-0.5cm}
+\[
+\hat{d} = \frac{d}{\|d\|_2}
+\]
+
+\noindent This ensures that document length does not dominate similarity and enables fair comparison between long and short documents. 
+% Scikit-learn performs normalization by default.
+
+\subsection{Limitations of TF--IDF}
+
+TF--IDF ignores word order, meaning it does not consider the sequence of words. It cannot capture semantic similarity, as it relies only on term frequency and inverse document frequency. It treats synonyms as unrelated, considering similar words as different features. It also provides a context-independent representation, without understanding the meaning of text.
+
+The comparison of DTM and TF--IDF is done in Table~3.2.
+
+% \subsection{Comparison: DTM vs TF--IDF}
+
+\begin{table}[htbp]
+%\begin{center}
+\centering
+
+\begin{tabular}{|l|c|c|}
+\hline
+Feature & DTM & TF--IDF \\
+\hline
+Uses raw frequency & Yes & No \\
+Penalizes common words & No & Yes \\
+Captures importance & Limited & Better \\
+Sparse representation & Yes & Yes \\
+\hline
+\end{tabular}
+\caption{Comparison of DTM and TF--IDF}
+%\end{center}
+\end{table}
+
+\vspace{-0.5cm}
+\section{Word Embedding}
+
+Embedding is a technique used in machine learning and NLP to convert discrete data (such as words, tokens, or categories) into continuous numerical vectors. These vectors capture semantic meaning and relationships, allowing models to process textual data mathematically.
+
+% Computers cannot directly understand text. Traditional representations such as one-hot encoding have several limitations: high dimensionality, sparsity and lack of semantic meaning (e.g., ``good'' and ``excellent'' are treated as unrelated). Embeddings address these issues by representing words as dense, low-dimensional vectors that capture similarity and context.
+
+
+
+
+
+\subsection{Basic Idea}
+
+Each word (or token) is mapped to a vector in a continuous space:
+\vspace{-0.7cm}
+\[
+\text{word} \rightarrow \text{vector} \in \mathbb{R}^n
+\]
+\vspace{-1.6cm}
+
+\noindent Words with similar meanings have similar vector representations. For example:
+
+\vspace{-1.6cm}
+
+\[
+\text{vector}(\text{king}) - \text{vector}(\text{man}) + \text{vector}(\text{woman}) \approx \text{vector}(\text{queen})
+\]
+\vspace{-2cm}
+
+\subsection{Mathematical Formulation of Word Embeddings}
+
+
+
+
+
+
+\begin{enumerate}
+\item \textbf{Vocabulary and One-Hot Encoding}
+
+Let the vocabulary be: $V = \{ w_1, w_2, \dots, w_{|V|} \}$
+
+Each word $w_i$ is represented as a one-hot vector: 
+$x_i \in \mathbb{R}^{|V|}, \quad x_i = e_i$, 
+where $e_i$ is the standard basis vector.
+
+\item \textbf{Embedding Matrix}
+
+Define the embedding matrix: $E \in \mathbb{R}^{|V| \times d}$
+
+where $|V|$ is vocabulary size and $d$ is embedding dimension.
+
+
+Each row corresponds to a word embedding:
+\vspace{-0.4cm}
+
+\[
+E =
+\begin{bmatrix}
+e_1 \\
+e_2 \\
+\vdots \\
+e_{|V|}
+\end{bmatrix}
+\]
+\vspace{-0.4cm}
+
+\item \textbf{Embedding Lookup}
+
+The embedding of word $w_i$ is: $e_i = E^T x_i$
+
+Since $x_i$ is one-hot: $e_i = E_i \in \mathbb{R}^d$
+
+This operation is effectively a row selection rather than an explicit matrix multiplication in practical implementations.
+
+\item \textbf{Use in a Neural Network}
+
+Suppose we are performing sentiment analysis.
+
+\textbf{Step 1 - Input embedding:} $e_i = E_i$
+
+\textbf{Step 2 - Hidden layer transformation:} $h = \sigma(W e_i + b)$
+
+\textbf{Step 3 - Output layer:} $\hat{y} = \text{softmax}(U h + c)$
+
+\item \textbf{Training Objective}
+
+Instead of predicting context, embeddings are learned through a task-specific loss function.
+
+For classification: 
+\[
+L = - \sum_k y_k \log(\hat{y}_k) 
+\]
+
+where $y$ is true label and $\hat{y}$ is predicted probability.
+
+\item \textbf{Parameter Learning}
+
+All parameters are updated:
+\vspace{-0.5cm}
+\[
+\theta = \{E, W, b, U, c\}
+\]
+\vspace{-1.3cm}
+
+Using gradient descent:
+\vspace{-0.5cm}
+
+\[
+E \leftarrow E - \eta \frac{\partial L}{\partial E}
+\]
+\vspace{-1cm}
+
+Thus, embeddings are learned indirectly through the task loss.
+\end{enumerate}
+
+\subsection{Advantages}
+Word embeddings reduce dimensionality and capture semantic meaning. They improve model performance and also support transfer learning across tasks.

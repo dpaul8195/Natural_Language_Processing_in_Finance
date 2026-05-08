@@ -1,0 +1,246 @@
+\chapter{Text Extraction}
+
+\section{Extracting Text from Websites}
+
+Text extraction from websites is performed using web scraping, an automated process of retrieving and extracting information from web pages. Since most websites present content in HTML format, scraping involves downloading and parsing HTML to extract structured data such as text, hyperlinks and tables. %This technique is widely used in data science, natural language processing, business analytics and academic research for collecting large-scale textual datasets from publicly accessible sources.
+
+
+\subsection{Legal and Ethical Considerations}
+
+Web scraping is generally permissible when certain conditions are met. The data must be publicly accessible without authentication and security mechanisms such as login walls, CAPTCHAs or encryption should not be bypassed. Additionally, the website’s Terms of Service must be respected. However, scraping becomes illegal or unethical if private data is collected without authorization, access restrictions are bypassed, or automated data collection is prohibited. Therefore, it is essential to review a website’s scraping policies and Terms of Service before extracting data.
+
+\noindent\textbf{The Role of robots.txt}
+
+\noindent Most websites provide a file named \texttt{robots.txt} at the root of the domain which contains guidelines for automated agents regarding which parts of the site may be accessed. It can be accessed by appending \texttt{/robots.txt} to the base URL (e.g., \texttt{https://www.business-standard.com/robots.txt}
+). The file defines crawling permissions and restrictions for different user agents. 
+
+
+\subsection{Python Libraries for Web Scraping}
+
+Two fundamental Python libraries are used in this project for text extraction:
+
+\noindent\textbf{The \texttt{requests} Library}
+
+\noindent The \texttt{requests} library is used to send HTTP requests and retrieve webpage content. Its primary functions include:
+
+\vspace{-0.4cm}
+\begin{itemize}
+    \item Sending GET or POST requests
+\vspace{-0.4cm}
+    
+    \item Receiving HTTP response objects
+\vspace{-0.4cm}
+
+    \item Accessing response metadata (status codes, headers)
+\end{itemize}
+
+%Here, \texttt{response.text} contains the raw HTML of the webpage.
+
+\noindent\textbf{The \texttt{BeautifulSoup} Library}
+
+\noindent\texttt{BeautifulSoup} (from the \texttt{bs4} module) is used to parse and navigate HTML documents. It converts raw HTML into a structured parse tree, allowing:
+\vspace{-0.4cm}
+
+\begin{itemize}
+    \item Searching by tag names
+\vspace{-0.4cm}
+
+    \item Filtering using class or ID attributes
+\vspace{-0.4cm}
+
+    \item Extracting text from specific elements
+\end{itemize}
+
+% %Example:
+
+% %\begin{verbatim}
+% from bs4 import BeautifulSoup
+% soup = BeautifulSoup(html_content, "html.parser")
+% title = soup.find("title").get_text()
+% print(title)
+% \end{verbatim}
+
+
+%Understanding HTTP status codes is essential in web scraping and API interaction, as they help diagnose connectivity issues and ensure reliable data retrieval.
+
+\subsection{Workflow for Text Extraction}
+
+The systematic workflow for extracting textual information from a website is as follows:
+
+{\linespread{0.8}\selectfont
+
+\begin{enumerate}
+    \item Send an HTTP GET request using \texttt{requests}.
+
+    \item Verify the response status code (e.g., 200 for success).
+
+    \item Retrieve the HTML content.
+
+    \item Parse the HTML using \texttt{BeautifulSoup}.
+
+    \item Identify relevant tags (e.g., \texttt{<p>}, \texttt{<h1>}, \texttt{<div>}).
+
+    \item Extract and clean textual data.
+
+    \item Store the extracted data for further processing.
+\end{enumerate}
+}
+This structured pipeline enables scalable and automated text collection from web sources, forming the foundation for subsequent data analysis or NLP tasks.
+
+\section{Extracting Text from RSS Feeds}
+
+RSS (Really Simple Syndication) feeds provide a standardized mechanism for websites to publish frequently updated content in a structured format. A RSS feed is typically an XML file containing metadata about recently published content including the title, summary, publication date and a direct link to the full article.
+\\
+News portals, blogs, academic journals and financial websites use RSS feeds to distribute updates efficiently. Unlike traditional web scraping, RSS feeds provide structured data, simplifying the extraction process.
+
+\subsection{Legal Considerations}
+Accessing data through RSS feeds is generally permissible as they are publicly provided by websites for automated consumption. However, users should follow the website’s rules, respect copyright and not misuse or share content beyond what is allowed.
+
+\subsection{Extracting RSS Feeds}
+% To extract RSS feed data in Python, the \texttt{feedparser} library is used. 
+% This library parses XML-based RSS feeds and converts them into a structured Python object.
+% In this project, RSS feeds were extracted from CNBC using the following procedure. Parsing The Feed and Extracting Titles and Summaries
+
+% \noindent\textbf{Parsing the RSS Feed}
+% \vspace{-0.4cm}
+
+% {\linespread{1}\selectfont
+
+% \begin{verbatim}
+% import feedparser as fp
+% rss = fp.parse("https://search.cnbc.com/rs/search/combinedcms/view.
+% xml?partnerId=wrss01&id=10000664")
+% \end{verbatim}
+% }
+% \vspace{-0.3cm}
+% The variable \texttt{rss.entries} contains a list of all news articles available in the feed. 
+% Each entry includes structured fields such as \texttt{title}, \texttt{summary}, \texttt{link} and \texttt{published}.
+
+% \noindent\textbf{Extracting Titles and Summaries}
+% \vspace{-0.4cm}
+
+% {\linespread{1}\selectfont
+
+% \begin{verbatim}
+% for entry in rss.entries:
+%     print("Title:", entry['title'])
+%     print("Summary:", entry['summary'])
+%     print(50 * "*")
+% \end{verbatim}
+% }
+
+To extract RSS feed data in Python, the \texttt{feedparser} library is used. It parses XML-based RSS feeds and converts them into structured Python objects.
+
+
+\subsection{Workflow}
+\noindent The workflow for RSS feeds is as listed below.
+{\linespread{0.8}\selectfont
+
+\begin{enumerate}
+    \item Identify the RSS feed URL.
+    \item Parse the feed using \texttt{feedparser}.
+    \item Access the \texttt{entries} attribute.
+    \item Extract relevant fields (title, summary, link, date).
+    \item Store the data in a structured format (e.g., DataFrame).
+    \item Perform filtering and analysis as required.
+\end{enumerate}
+}
+Compared to direct web scraping, RSS-based extraction is more efficient because the data is already structured in XML format, reducing the need for complex HTML parsing.
+
+\section{Extracting Text from PDF and TXT Files}
+
+
+In addition to extracting text from web sources, textual data is often available in document formats such as PDF and plain text (.txt) files. 
+For comprehensive text analysis, it is essential to extract raw textual content from these file formats in a structured and machine-readable format.
+
+% This section describes the methodology used to extract text from:
+
+% \begin{itemize}
+%     \item PDF documents
+%     \item Plain text (.txt) files
+% \end{itemize}
+
+\subsection{Extracting Text from a PDF File}
+
+PDF (Portable Document Format) files store content in a layout-oriented format designed primarily for presentation rather than structured data access. Therefore, extracting text from PDFs requires specialized libraries. The \texttt{PyPDF2} library is used to read and extract text from PDF documents.
+
+
+\noindent\textbf{Opening the PDF File}
+
+\vspace{-0.2cm}
+
+
+{\linespread{0.9}\selectfont
+\begin{verbatim}
+import PyPDF2
+pdfFileObj = open("CG Report 2019-20.pdf", mode="rb")
+pdfReader = PyPDF2.PdfReader(pdfFileObj, strict=False)
+\end{verbatim}
+}
+
+
+
+\noindent Here, the file is opened in read-binary mode (rb). The \texttt{PdfReader} creates an object representing the document and \texttt{pdfReader.pages} contains a list of all pages.
+
+
+
+\noindent\textbf{Extracting Text from All Pages}
+
+\vspace{-0.2cm}
+
+
+
+{\linespread{0.9}\selectfont
+\begin{verbatim}
+content = ""
+for page in pdfReader.pages:
+    content += page.extract_text()
+print(content)
+pdfFileObj.close()
+\end{verbatim}
+}
+
+%This loop concatenates text from all pages into a single string for further processing.
+
+\subsection{Extracting Text from a Plain Text (.txt) File}
+
+
+Plain text files store data as raw characters without formatting. 
+Extracting text from such files is straightforward since no structural parsing is required.
+
+\noindent\textbf{Reading the File}
+\vspace{-0.2cm}
+
+{\linespread{0.9}\selectfont
+\begin{verbatim}
+text = ""
+with open("long-doc.txt", encoding="utf-8") as f:
+    text = f.read()
+print(text)
+\end{verbatim}
+}
+
+\noindent Here, the file is opened using the \texttt{open()} function. The \texttt{utf-8} encoding ensures proper interpretation of characters and the \texttt{read()} method retrieves the entire content as a string.
+
+\subsection{Workflow Summary}
+
+The general workflow for extracting text from document files is:
+
+{\linespread{0.8}\selectfont
+\begin{enumerate}
+    \item Open the file using the appropriate mode.
+    \item Use a specialized library (for PDF) or standard file reading (for TXT).
+    \item Extract and store textual content in a string variable.
+    \item Preprocess the extracted text for further analysis.
+\end{enumerate}
+}
+This step completes collecting data from offline documents and allows it to be combined with data taken from the web.
+
+
+% \subsection{Character Encoding}
+
+% Computers represent text by converting characters into numerical values through a character encoding system. 
+% An encoding scheme assigns a unique numeric code to each character; for instance, in UTF-8, letters (e.g., \texttt{A}), special symbols (e.g., \texttt{@}, \texttt{é}) and punctuation marks are mapped to predefined numerical representations.
+
+% UTF-8 is widely adopted because it supports multiple languages, remains backward compatible with ASCII and efficiently stores commonly used characters. 
+% Proper character encoding is essential to ensure that textual data is correctly interpreted during extraction and subsequent analysis.

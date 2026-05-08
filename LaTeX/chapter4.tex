@@ -1,0 +1,811 @@
+
+\chapter{Text Summarization}
+
+
+With the large amount of information available on the internet, such as news articles, reports and research papers, reading every document completely has become difficult and time-consuming. Extracting the most important information from large volumes of text is a significant challenge.
+
+Automatic text summarization addresses this problem by generating a shorter version of a document while preserving its key ideas and important information. This allows users to quickly understand the main content without reading the entire document. Automatic summarization offers several advantages. It reduces the time required to read lengthy documents, highlights the key ideas and important information and enables efficient processing of large numbers of documents.
+
+\section{Luhn’s Algorithm}
+
+Luhn’s algorithm is one of the earliest methods developed for automatic text summarization. It is a statistical approach that identifies and extracts the most important sentences from a document.
+% rather than generating new sentences. 
+% The algorithm is based on the assumption that words appearing frequently in a document represent the main topics and sentences containing clusters of these important words are likely to express the key ideas of the text. Therefore, the summary is created by selecting the sentences with the highest importance scores.
+
+\subsection{Basic Idea of Luhn’s Algorithm}
+
+The algorithm relies on the following assumptions. Important words appear more frequently in a document, sentences containing clusters of these words are likely to be meaningful and sentences can be ranked according to the density of significant words they contain.
+
+\noindent Using these ideas, the algorithm picks sentences that contain many important words and adds them to the summary.
+
+\subsection{Steps of Luhn’s Algorithm}
+
+\noindent\textbf{Step 1: Text Preprocessing}
+
+\noindent First, the document is cleaned and prepared for analysis.
+%For example:
+% This preprocessing stage typically includes the following operations:
+
+% \begin{itemize}
+% \item Convert text to lowercase
+% \item Tokenization (splitting the text into words)
+% \item Removal of stopwords
+% \item Removal of punctuation
+% \end{itemize}
+
+
+% \textbf{Original Sentence:}
+
+% \textit{``The stock market is expected to give very high return in the coming year.''}
+
+% \textbf{After preprocessing:}
+
+% \textit{stock market expected give high return coming year}
+
+\noindent\textbf{Step 2: Compute Word Frequency}
+
+\noindent Next, the frequency of each word in the document is calculated. Words that occur more frequently are more likely to represent the central themes of the text. In larger documents, some words will appear many times and therefore may be considered more significant.
+
+
+% For example:
+
+% \begin{center}
+% \begin{tabular}{|c|c|}
+% \hline
+% Word & Frequency \\
+% \hline
+% stock & 1 \\
+% market & 1 \\
+% expected & 1 \\
+% \hline
+% \end{tabular}
+% \end{center}
+
+
+\noindent\textbf{Step 3: Select Significant Words}
+
+\noindent Not every word contributes equally to the meaning of a document. Luhn suggested selecting words whose frequencies lie between two threshold values.
+\vspace{-0.5cm}
+\[
+L \leq f(w) \leq U
+\]
+
+\noindent where:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item $f(w)$ is the frequency of the word
+\item $L$ is the lower cutoff
+\item $U$ is the upper cutoff
+\end{itemize}
+}
+Very frequent words are often general words that appear in many contexts, while very rare words may not represent the overall topic of the document. Therefore, only moderately frequent words are considered significant.
+
+\noindent\textbf{Step 4: Sentence Segmentation}
+\vspace{0.5cm}
+
+\noindent The document is then divided into individual sentences:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item Sentence 1
+\item Sentence 2
+%\item Sentence 3
+\item \dots
+\end{itemize}
+}
+Each sentence will later receive an importance score.
+
+\noindent\textbf{Step 5: Identify Significant Word Clusters}
+
+\noindent Within each sentence, clusters of significant words are identified. A cluster is a group of significant words that occur close to each other within the sentence. 
+% For example:
+
+% \textit{``Stock market expected high return next year''}
+
+% Significant words:
+
+% \textit{stock, market, expected, high, return}
+
+% \noindent These words form a cluster because they occur near each other.
+
+\noindent\textbf{Step 6: Calculate Sentence Score}
+
+\noindent Luhn proposed calculating the importance score of a sentence using the following formula:
+\[
+\text{Score} = \frac{(\text{Number\ of\ significant\ words})^2}{\text{Distance\ between\ first\ and\ last\ significant\ word}}
+\]
+
+\noindent where:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item Number of significant words indicates how many important words appear in the cluster.
+\item Distance refers to the number of words between the first and last significant words.
+\end{itemize}
+}
+\noindent Sentences with a higher score are considered more important.
+
+\noindent\textbf{Step 7: Rank Sentences}
+
+\noindent After computing scores, all sentences are ranked according to their importance.
+
+% \noindent Example:
+
+% \begin{center}
+% \begin{tabular}{|c|c|}
+% \hline
+% Sentence & Score \\
+% \hline
+% S1 & 3.5 \\
+% S2 & 1.2 \\
+% S3 & 4.8 \\
+% S4 & 2.1 \\
+% \hline
+% \end{tabular}
+% \end{center}
+
+% \noindent Ranking order:
+
+% \[
+% S3 > S1 > S4 > S2
+% \]
+
+\noindent\textbf{Step 8: Generate Summary}
+
+\noindent Finally, the top $N$ sentences with the highest scores are selected to form the summary. Typically, the top 20--30\% of sentences are chosen. These sentences are arranged in their original order to maintain readability.
+
+
+The flowchart for the Luhn's algorithm is given in Figure~4.1.
+
+\subsection{Advantages and Limitations}
+
+The method is simple and easy to implement. It does not need any training data and works well for technical or structured documents. On the other hand, it ignores semantic meaning and relies only on word frequency, cannot fully capture sentence context, may select repeated sentences.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.9}{
+
+\begin{tikzpicture}[node distance=1.5cm]
+
+% Styles
+% Styles with colors
+\tikzstyle{startstop} = [
+    ellipse, draw=blue!50!black,
+    top color=blue!20, bottom color=blue!60,
+    align=center, minimum width=3cm, minimum height=1cm
+]
+
+\tikzstyle{process} = [
+    rectangle, draw=teal!60!black,
+    top color=teal!20, bottom color=teal!50,
+    align=center, minimum width=4cm, minimum height=1cm
+]
+
+\tikzstyle{io} = [
+    trapezium, trapezium left angle=70, trapezium right angle=110,
+    draw=orange!70!black,
+    top color=orange!20, bottom color=orange!50,
+    align=center, minimum width=4cm, minimum height=1cm
+]
+
+\tikzstyle{decision} = [
+    diamond, draw=blue!60!black,
+    top color=blue!10, bottom color=blue!40,
+    align=center, aspect=2.5,
+    inner sep=1pt,
+    minimum width=3cm,
+    minimum height=1.2cm
+]
+
+\tikzstyle{arrow} = [thick,->,>=Stealth]
+
+\tikzset{
+    every node/.style={drop shadow}
+}
+% Nodes
+\node (start) [startstop] {Start};
+
+\node (input) [io, below of=start] {Input Document};
+
+\node (preprocess) [process, below of=input] {Text Preprocessing};
+
+\node (freq) [process, below of=preprocess] {Compute Word Frequencies};
+
+\node (decision1) [decision, below of=freq, yshift=-0.5cm] 
+{Is $L \leq f(w) \leq U$?};
+
+\node (significant) [process, below of=decision1, yshift=-0.5cm] 
+{Select Significant Words};
+
+\node (sentence) [process, below of=significant] {Sentence Segmentation};
+
+\node (cluster) [process, below of=sentence] {Identify Word Clusters};
+
+\node (score) [process, below of=cluster] {Compute Sentence Scores};
+
+\node (rank) [process, below of=score] {Rank Sentences};
+
+\node (output) [process, below of=rank] {Select Top $N$ Sentences};
+
+\node (summary) [io, below of=output] {Generate Summary};
+
+\node (end) [startstop, below of=summary] {End};
+
+% Arrows (MAIN FLOW)
+\draw [arrow] (start) -- (input);
+\draw [arrow] (input) -- (preprocess);
+\draw [arrow] (preprocess) -- (freq);
+\draw [arrow] (freq) -- (decision1);
+
+% YES branch (only main flow)
+\draw [arrow] (decision1) -- node[right]{Yes} (significant);
+
+\draw [arrow] (significant) -- (sentence);
+\draw [arrow] (sentence) -- (cluster);
+\draw [arrow] (cluster) -- (score);
+\draw [arrow] (score) -- (rank);
+\draw [arrow] (rank) -- (output);
+\draw [arrow] (output) -- (summary);
+\draw [arrow] (summary) -- (end);
+
+% OPTIONAL NO branch (correct logic)
+\draw [arrow] (decision1.east) -- ++(2,0) node[midway,above]{No}
+-- ++(0,-2) node[midway,right]{Discard}
+-- (sentence.east);
+
+\end{tikzpicture}
+
+}
+
+\caption{Flowchart of Luhn's Algorithm}
+\end{figure}
+
+
+
+\section{SumBasic Algorithm}
+
+The SumBasic algorithm is a probability-based extractive text summarization method. 
+% Instead of generating new sentences, it selects important sentences directly from the document. 
+The algorithm relies on the assumption that words that occur frequently in a document are likely to represent its main topics. Sentences containing such high-probability words are therefore considered more important and are selected for the summary.
+
+\subsection{Basic Idea of SumBasic}
+
+The SumBasic algorithm is based on the following assumptions. Important words appear frequently in the document, sentences containing words with higher probabilities are likely to be more informative and once a word has been used in the summary, its probability should decrease to avoid selecting similar sentences again.
+
+\noindent Based on these principles, the algorithm repeatedly selects the sentence with the highest average word probability until the required summary length is achieved. 
+
+\subsection{Key Concept: Word Probability}
+
+Each word in the document is assigned a probability based on its frequency. If the document contains $N$ total words and a particular word appears $f(w)$ times, then the probability of that word is calculated as:
+\[
+P(w) = \frac{f(w)}{N}
+\]
+
+% \noindent where:
+% {\linespread{0.8}\selectfont
+% \begin{itemize}
+% \item $P(w)$ is the probability of the word
+% \item $f(w)$ is the frequency of the word
+% \item $N$ is the total number of words in the document
+% \end{itemize}
+% }
+Words that occur more frequently in the document will therefore have higher probability values.
+
+\subsection{Steps of the SumBasic Algorithm}
+
+\noindent\textbf{Step 1: Text Preprocessing}
+
+\noindent First, the input document is cleaned and prepared for analysis.
+
+\noindent\textbf{Step 2: Compute Word Probabilities}
+
+\noindent Next, the frequency of each word is calculated.
+
+\noindent Using the total number of words, probabilities for each word are computed using the formula above.
+
+\noindent\textbf{Step 3: Sentence Segmentation}
+
+\noindent The document is then divided into sentences.
+
+\noindent Each sentence will later receive a score based on its word probabilities. 
+
+\noindent\textbf{Step 4: Sentence Scoring}
+
+\noindent Each sentence is assigned a score equal to the average probability of its words.
+\vspace{-0.3cm}
+\[
+\text{Score}(S) = \frac{\sum_{w \in S} P(w)}{|S|}
+\]
+
+\noindent where:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item $S$ represents the sentence
+\item $P(w)$ is the probability of word $w$
+\item $|S|$ is the number of words in the sentence
+\end{itemize}
+}
+% The average probability of these words determines the sentence score. 
+A higher score indicates a more important sentence.
+
+
+
+
+\noindent\textbf{Step 5: Select Sentence with Highest Probability Word}
+
+\noindent The algorithm identifies the word with the highest probability and selects the sentence containing that word with the highest score. This sentence becomes part of the summary.
+
+\noindent\textbf{Step 6: Update Word Probabilities}
+
+\noindent To prevent repetition, the probabilities of words that appear in the selected sentence are reduced. A common update rule is
+\vspace{-0.3cm}
+\[
+P_{new}(w) = P_{old}(w)^2
+\]
+
+\noindent This decreases the importance of words that have already been used in the summary, ensuring that future sentences containing those words receive lower scores.
+
+\noindent\textbf{Step 7: Repeat Until Summary Length is Reached}
+\vspace{0.3cm}
+
+\noindent The algorithm repeats the following steps:
+{\linespread{1}\selectfont
+\begin{enumerate}
+\item Recalculate sentence scores using updated probabilities
+\item Select the next highest-scoring sentence
+\item Update word probabilities again
+\end{enumerate}
+}
+The process continues until the desired number of sentences or summary length is reached.
+
+
+The flowchart for the SumBasic algorithm is given in Figure~4.2.
+
+
+
+\subsection{Advantages and Limitations}
+
+The method is simple and easy to implement, it does not require training data, it is computationally efficient and works well for summarizing news articles. On the other hand, it ignores the semantic meaning of text, relies only on word frequency, may produce repeated sentences and cannot fully understand context or grammar.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.9}{
+
+\begin{tikzpicture}[node distance=1.5cm]
+
+% Styles
+\tikzstyle{startstop} = [
+    ellipse,
+    draw=blue!50!black,
+    top color=blue!15,
+    bottom color=blue!50,
+    align=center,
+    minimum width=3cm,
+    minimum height=1cm
+]
+
+\tikzstyle{process} = [
+    rectangle,
+    draw=teal!60!black,
+    top color=teal!15,
+    bottom color=teal!45,
+    align=center,
+    minimum width=4cm,
+    minimum height=1cm
+]
+
+\tikzstyle{io} = [
+    trapezium,
+    trapezium left angle=70,
+    trapezium right angle=110,
+    draw=orange!70!black,
+    top color=orange!15,
+    bottom color=orange!50,
+    align=center,
+    minimum width=4cm,
+    minimum height=1cm
+]
+
+\tikzstyle{decision} = [
+    diamond,
+    draw=blue!60!black,
+    top color=blue!10,
+    bottom color=blue!40,
+    align=center,
+    aspect=10,
+    inner sep=1pt,
+    minimum width=3cm,
+    minimum height=1.2cm
+]
+
+\tikzstyle{arrow} = [thick,->,>=Stealth]
+
+\tikzset{
+    every node/.style={drop shadow}
+}
+% Nodes
+\node (start) [startstop] {Start};
+
+\node (input) [io, below of=start] {Input Document};
+
+\node (preprocess) [process, below of=input] {Text Preprocessing};
+
+\node (prob) [process, below of=preprocess] {Compute Word Probabilities};
+
+\node (segment) [process, below of=prob] {Sentence Segmentation};
+
+\node (score) [process, below of=segment] {Compute Sentence Scores};
+
+\node (select) [process, below of=score] {Select Highest Score Sentence};
+
+\node (update) [process, below of=select] {Update Word Probabilities};
+
+\node (decision) [decision, below of=update, yshift=-0.2cm] {Summary Length Reached?};
+
+\node (output) [io, below of=decision, yshift=-0.2cm] {Output Summary};
+
+\node (end) [startstop, below of=output] {End};
+
+% Arrows
+\draw [arrow] (start) -- (input);
+\draw [arrow] (input) -- (preprocess);
+\draw [arrow] (preprocess) -- (prob);
+\draw [arrow] (prob) -- (segment);
+\draw [arrow] (segment) -- (score);
+\draw [arrow] (score) -- (select);
+\draw [arrow] (select) -- (update);
+\draw [arrow] (update) -- (decision);
+
+% Yes branch
+\draw [arrow] (decision) -- node[right]{Yes} (output);
+\draw [arrow] (output) -- (end);
+
+% No loop
+\draw [arrow] (decision.east) -- ++(1.5,0) |- node[pos=0.25,right]{No} (score.east);
+
+\end{tikzpicture}
+}
+
+\caption{Flowchart of the SumBasic Algorithm}
+\end{figure}
+
+
+
+
+
+\section{TextRank Algorithm}
+
+TextRank is a graph-based extractive text summarization algorithm inspired by the PageRank algorithm used by Google to rank web pages. The algorithm represents sentences as nodes in a graph and uses the similarity between sentences to establish connections. Sentences that receive more “votes” from other important sentences are considered more significant and are selected for the summary. 
+
+\subsection{Basic Idea of TextRank}
+
+The TextRank algorithm is based on the following concepts: each sentence in the document is represented as a node (vertex) in a graph, similarity between sentences forms the edges connecting the nodes, sentences vote for each other based on their similarity and sentences that receive more votes from important sentences obtain higher scores. Eventually, the top-ranked sentences are selected to generate the final summary.
+
+\subsection{Graph Representation}
+
+In TextRank, the input document is converted into a graph:
+\vspace{-0.3cm}
+\[
+G = (V, E)
+\]
+
+\noindent where:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item $V$ represents the set of sentences in the document.
+\item $E$ represents the edges that capture similarity between sentences.
+\end{itemize}
+ }
+
+\subsection{Steps of the TextRank Algorithm}
+
+\noindent\textbf{Step 1: Text Preprocessing}
+
+\noindent The document is first cleaned and prepared for processing.
+
+\noindent\textbf{Step 2: Sentence Segmentation}
+
+\noindent The document is divided into individual sentences. Each sentence becomes a node in the graph.
+
+\noindent\textbf{Step 3: Compute Sentence Similarity}
+
+\noindent Next, similarity between sentences is calculated. One possible similarity measure is based on overlapping words:
+\vspace{-0.3cm}
+\[
+\text{Similarity}(S_i, S_j) = \frac{|W_i \cap W_j|}{\log(|W_i|) + \log(|W_j|)}
+\]
+
+\noindent where $W_i$ and $W_j$ represent the sets of words in sentences $S_i$ and $S_j$.
+
+\noindent Another commonly used method is cosine similarity:
+\vspace{-0.3cm}
+
+\[
+\text{Similarity}(S_i, S_j)
+=
+\frac{\mathbf{V_i} \cdot \mathbf{V_j}}
+{\|\mathbf{V_i}\|\;\|\mathbf{V_j}\|}
+\]
+
+\noindent where $\mathbf{V_i}$ and $\mathbf{V_j}$ are the vector representations of sentences $S_i$ and $S_j$, respectively. If the similarity value exceeds a certain threshold, an edge is created between the two sentences.
+
+\noindent\textbf{Step 4: Construct Sentence Graph}
+\vspace{0.2cm}
+
+\noindent Using the similarity scores, a graph is constructed where:
+{\linespread{1}\selectfont
+\begin{itemize}
+\item Nodes represent sentences.
+\item Edges represent similarity scores between sentences.
+\end{itemize}
+}
+
+\noindent Example similarity matrix:
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|}
+\hline
+ & S1 & S2 & S3 \\
+\hline
+S1 & 1 & 0.6 & 0.4 \\
+S2 & 0.6 & 1 & 0.5 \\
+S3 & 0.4 & 0.5 & 1 \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent This forms a weighted graph of sentences.
+
+\noindent\textbf{Step 5: Apply TextRank Scoring}
+
+\noindent TextRank computes the importance score of each sentence using a formula similar to PageRank:
+
+
+\[
+\text{Score}(S_i) = (1 - d) + d \sum_{S_j \in N(S_i)} 
+\frac{w_{ji}}{\sum_{S_k \in N(S_j)} w_{jk}} \, \text{Score}(S_j)
+\]
+
+
+\noindent where:
+{\linespread{0.8}\selectfont
+\begin{itemize}
+\item $S_i$ is the sentence being evaluated
+\item $N(S_i)$ is the set of neighboring sentences
+\item $w_{ji}$ is the similarity weight between sentences
+\item $d$ is the damping factor (usually 0.85)
+\end{itemize}
+}
+\noindent A sentence scores high if it is connected to many important sentences. 
+
+\noindent\textbf{Step 6: Iterative Convergence}
+
+\noindent Initially, each sentence is assigned an equal score. The TextRank algorithm then repeatedly updates the scores of sentences until the values converge, meaning that the change between iterations becomes very small.
+
+% \noindent\textbf{Step 7: Rank Sentences}
+
+% \noindent After convergence, sentences are ranked according to their scores.
+
+
+\noindent\textbf{Step 7: Generate Summary}
+
+\noindent Finally, the top $N$ ranked sentences are selected to form the summary. These sentences are arranged in their original order to maintain coherence. 
+
+The flowchart for the TextRank algorithm is given in Figure~4.3.
+
+\begin{figure}[H]
+\centering
+\scalebox{0.9}{
+
+\begin{tikzpicture}[node distance=1.5cm]
+
+% Styles
+\tikzstyle{startstop} = [
+    ellipse,
+    draw=blue!50!black,
+    top color=blue!15,
+    bottom color=blue!50,
+    align=center,
+    minimum width=3cm,
+    minimum height=1cm
+]
+
+\tikzstyle{process} = [
+    rectangle,
+    draw=teal!60!black,
+    top color=teal!15,
+    bottom color=teal!45,
+    align=center,
+    minimum width=4cm,
+    minimum height=1cm
+]
+
+\tikzstyle{io} = [
+    trapezium,
+    trapezium left angle=70,
+    trapezium right angle=110,
+    draw=orange!70!black,
+    top color=orange!15,
+    bottom color=orange!50,
+    align=center,
+    minimum width=4cm,
+    minimum height=1cm
+]
+
+\tikzstyle{decision} = [
+    diamond,
+    draw=blue!60!black,
+    top color=blue!10,
+    bottom color=blue!40,
+    align=center,
+    aspect=10,
+    inner sep=1pt,
+    minimum width=3cm,
+    minimum height=1.2cm
+]
+
+\tikzstyle{arrow} = [thick,->,>=Stealth]
+
+\tikzset{
+    every node/.style={drop shadow}
+}
+
+\node (start) [startstop] {Start};
+
+\node (input) [io, below of=start] {Input Document};
+
+\node (preprocess) [process, below of=input] {Text Preprocessing};
+
+\node (segment) [process, below of=preprocess] {Sentence Segmentation};
+
+\node (similarity) [process, below of=segment] {Compute Sentence Similarity};
+
+\node (graph) [process, below of=similarity] {Construct Sentence Graph};
+
+\node (score) [process, below of=graph] {Apply TextRank Scoring};
+
+\node (update) [process, below of=score] {Update Scores Iteratively};
+
+\node (decision) [decision, below of=update, yshift=-0.3cm] 
+{Convergence Reached?};
+
+\node (rank) [process, below of=decision, yshift=-0.3cm] {Rank Sentences};
+
+\node (output) [io, below of=rank] {Generate Summary};
+
+\node (end) [startstop, below of=output] {End};
+
+% Arrows
+\draw [arrow] (start) -- (input);
+\draw [arrow] (input) -- (preprocess);
+\draw [arrow] (preprocess) -- (segment);
+\draw [arrow] (segment) -- (similarity);
+\draw [arrow] (similarity) -- (graph);
+\draw [arrow] (graph) -- (score);
+\draw [arrow] (score) -- (update);
+\draw [arrow] (update) -- (decision);
+
+% Yes branch
+\draw [arrow] (decision) -- node[right]{Yes} (rank);
+\draw [arrow] (rank) -- (output);
+\draw [arrow] (output) -- (end);
+
+% No loop (same logic as your SumBasic)
+\draw [arrow] (decision.east) -- ++(1,0) |- node[pos=0.25,right]{No} (score.east);
+
+
+
+
+
+\end{tikzpicture}
+
+}
+
+\caption{Flowchart of TextRank Algorithm}
+\end{figure}
+
+\subsection{Advantages}
+
+The method is unsupervised, does not require training data, captures relationships between sentences and performs well for long documents. On the other hand, it is computationally expensive for large documents, its performance depends on the similarity metric used, it cannot capture deep semantic meaning and it may still produce repeated sentences.
+
+
+
+
+\section{Application of Summarization Algorithms on a Sample Financial Text}
+
+%The Luhn, SumBasic and TextRank summarization algorithms are applied to a sample financial text. This example demonstrates how different algorithms extract important information from the same input.
+
+\subsection{Input Text}
+
+%The following financial text of 7 sentences is used as input to the summarization algorithms:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.1\textwidth]{input_text.png}
+    %\caption{Sample Financial Text Used as Input}
+\end{figure}
+
+%The text discusses stock market performance, highlighting key trends such as market recovery, high returns and performance of mid and small-cap companies.
+
+\subsection{Generated Summaries}
+
+The 3 sentence summaries generated for 7 sentence input `stocks' text using the algorithms are shown below:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{Luhn_output.png}
+    %\caption{Summary Generated using Luhn Algorithm}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{SB_output.png}
+    %\caption{Summary Generated using SumBasic Algorithm}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{TR_output.png}
+    \caption{Summaries Generated for `stocks' Text}
+\end{figure}
+
+
+% \subsection{Comparison of Outputs}
+
+% The outputs of the three algorithms show noticeable differences:
+
+% \begin{itemize}
+%     \item \textbf{Luhn Summarizer} selects sentences containing dense clusters of important keywords such as market performance and returns. The summary is informative but may include long sentences.
+    
+%     \item \textbf{SumBasic Summarizer} relies on word frequency and selects sentences with commonly occurring terms. This results in simpler summaries but may introduce redundancy.
+    
+%     \item \textbf{TextRank Summarizer} selects sentences based on their importance within the overall document structure. The summary is more coherent and better captures the central ideas.
+% \end{itemize}
+
+% \subsection{Conclusion}
+
+% From this example, it is observed that while all three algorithms successfully extract important information, their approaches differ. TextRank produces the most coherent summary, whereas Luhn and SumBasic are simpler and computationally efficient methods.
+
+
+\section{Application of Summarization Algorithms on a Large Document}
+
+To evaluate the performance of different summarization algorithms on real-world data, experiments were conducted on a large document, namely \textit{Shades of Sustainability: Sustainability Report 2018--19} by Asian Paints. The document was first preprocessed and segmented into sentences using the Natural Language Toolkit (NLTK).
+
+The sentence tokenization step revealed that the document consists of a large number of sentences, indicating its suitability for testing extractive summarization techniques. Large documents such as this typically contain repeated information, diverse topics and varying sentence importance, making them ideal for evaluating the effectiveness of summarization algorithms.
+
+We then applied extractive summarization algorithms, namely {Luhn}, {SumBasic} and {TextRank} to generate summaries from the document.
+
+
+\subsection{Comparison of Algorithms}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{3cm}|p{4cm}|p{4cm}|p{4cm}|}
+\hline
+\textbf{Criteria} & \textbf{Luhn} & \textbf{SumBasic} & \textbf{TextRank} \\
+\hline
+
+\textbf{Basis of Selection} & Word frequency with clustering & Word probability distribution & Sentence similarity (graph-based) \\
+\hline
+
+\textbf{Summary Quality} & Focused but may be noisy & Simple but sometimes repetitive & More coherent and balanced \\
+\hline
+
+\textbf{Redundancy} & Moderate & High & Low \\
+\hline
+
+\textbf{Coherence} & Moderate & Low & High \\
+\hline
+
+\textbf{Key Idea Capture} & Good for dense information & Captures frequent themes & Captures central concepts \\
+\hline
+
+\textbf{Computational Complexity} & Low & Very Low & Higher \\
+\hline
+
+\end{tabular}
+\caption{Comparison of Luhn, SumBasic and TextRank Summarizers}
+\end{table}
+
+\subsection{Conclusion}
+
+The experiment demonstrates that while frequency-based methods (Luhn and SumBasic) are efficient and simple, graph-based approaches like TextRank produce more meaningful and coherent summaries. Therefore, TextRank is better suited for applications requiring higher-quality summaries.
